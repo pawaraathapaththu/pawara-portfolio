@@ -1,7 +1,6 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import {
   motion,
-  useInView,
   useReducedMotion,
   useMotionValue,
   useSpring,
@@ -9,12 +8,7 @@ import {
 } from "framer-motion";
 import { ArrowRight, Download, Mail, MapPin, GraduationCap } from "lucide-react";
 import { FaGithub, FaLinkedin, FaReact, FaNodeJs, FaPhp, FaDatabase } from "react-icons/fa";
-import {
-  personalInfo,
-  projectsData,
-  certificatesData,
-  START_YEAR,
-} from "../../data/portfolioData";
+import { personalInfo } from "../../data/portfolioData";
 import HeroParticles from "./HeroParticles";
 import "./Hero.css";
 
@@ -59,47 +53,6 @@ function useTypewriter(words) {
   return words[wordIndex].slice(0, charIndex);
 }
 
-function CountUpStat({ value, suffix = "", label }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, amount: 0.5 });
-  const prefersReducedMotion = useReducedMotion();
-  const [count, setCount] = useState(0);
-
-  useEffect(() => {
-    if (!isInView || prefersReducedMotion) return undefined;
-
-    const duration = 900;
-    const start = performance.now();
-    let frameId = null;
-
-    const step = (now) => {
-      const progress = Math.min((now - start) / duration, 1);
-      const eased = 1 - Math.pow(1 - progress, 3);
-      setCount(Math.round(eased * value));
-      if (progress < 1) {
-        frameId = requestAnimationFrame(step);
-      }
-    };
-
-    frameId = requestAnimationFrame(step);
-    return () => {
-      if (frameId !== null) cancelAnimationFrame(frameId);
-    };
-  }, [isInView, value, prefersReducedMotion]);
-
-  const displayCount = prefersReducedMotion ? value : count;
-
-  return (
-    <div ref={ref} className="hero-stat-item">
-      <span className="hero-stat-value">
-        {displayCount}
-        {suffix}
-      </span>
-      <span className="hero-stat-label">{label}</span>
-    </div>
-  );
-}
-
 function MagneticButton({ children, className, ...props }) {
   const prefersReducedMotion = useReducedMotion();
   const x = useMotionValue(0);
@@ -137,8 +90,14 @@ function MagneticButton({ children, className, ...props }) {
 function Hero({ isReady = true }) {
   const prefersReducedMotion = useReducedMotion();
   const typedRole = useTypewriter(personalInfo.animatedRoles);
+  const hasGitHub = Boolean(
+    personalInfo.social.github && personalInfo.social.github.trim() !== ""
+  );
   const hasLinkedIn = Boolean(
     personalInfo.social.linkedin && personalInfo.social.linkedin.trim() !== ""
+  );
+  const hasEmail = Boolean(
+    personalInfo.social.email && personalInfo.social.email.trim() !== ""
   );
 
   const mouseX = useMotionValue(0);
@@ -164,8 +123,6 @@ function Hero({ isReady = true }) {
     mouseY.set(0);
   };
 
-  const yearsLearning = Math.max(1, new Date().getFullYear() - START_YEAR);
-
   return (
     <section
       className="hero-section"
@@ -181,13 +138,6 @@ function Hero({ isReady = true }) {
           animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         >
-          {personalInfo.showAvailabilityBadge && personalInfo.availability.active && (
-            <div className="availability-badge">
-              <span className="status-dot" aria-hidden="true" />
-              <span>{personalInfo.availability.label}</span>
-            </div>
-          )}
-
           <p className="hero-greeting">Hello, I&apos;m</p>
 
           <h1 className="hero-title">
@@ -216,7 +166,10 @@ function Hero({ isReady = true }) {
             </h2>
           </div>
 
-          <p className="hero-description">{personalInfo.heroSummary}</p>
+          <p className="hero-description">
+            Passionate about building modern, scalable web applications with clean code, intuitive
+            interfaces, and meaningful user experiences.
+          </p>
 
           <div className="hero-meta">
             <span className="hero-meta-item">
@@ -250,39 +203,46 @@ function Hero({ isReady = true }) {
             </a>
           </div>
 
-          <div className="hero-stats" aria-label="Portfolio highlights">
-            <CountUpStat value={projectsData.length} label="Projects" />
-            <div className="hero-stat-divider" aria-hidden="true" />
-            <CountUpStat value={certificatesData.length} label="Certificates" />
-            <div className="hero-stat-divider" aria-hidden="true" />
-            <CountUpStat value={yearsLearning} suffix="+" label="Years Learning" />
-          </div>
+          {(hasGitHub || hasLinkedIn || hasEmail) && (
+            <div className="hero-socials" aria-label="Social links">
+              {hasGitHub && (
+                <a
+                  href={personalInfo.social.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-social-icon"
+                  aria-label="GitHub"
+                  title="GitHub"
+                >
+                  <FaGithub size={19} aria-hidden="true" />
+                </a>
+              )}
 
-          <div className="hero-socials">
-            <a
-              href={personalInfo.social.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="social-pill"
-              aria-label="GitHub Profile"
-            >
-              <FaGithub size={18} />
-              <span>GitHub</span>
-            </a>
+              {hasLinkedIn && (
+                <a
+                  href={personalInfo.social.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hero-social-icon"
+                  aria-label="LinkedIn"
+                  title="LinkedIn"
+                >
+                  <FaLinkedin size={19} aria-hidden="true" />
+                </a>
+              )}
 
-            {hasLinkedIn && (
-              <a
-                href={personalInfo.social.linkedin}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="social-pill"
-                aria-label="LinkedIn Profile"
-              >
-                <FaLinkedin size={18} />
-                <span>LinkedIn</span>
-              </a>
-            )}
-          </div>
+              {hasEmail && (
+                <a
+                  href={`mailto:${personalInfo.social.email}`}
+                  className="hero-social-icon"
+                  aria-label="Email"
+                  title="Email"
+                >
+                  <Mail size={19} aria-hidden="true" />
+                </a>
+              )}
+            </div>
+          )}
         </motion.div>
 
         <motion.div
@@ -334,7 +294,7 @@ function Hero({ isReady = true }) {
                       animate={
                         prefersReducedMotion
                           ? undefined
-                          : { y: [0, idx % 2 === 0 ? -6 : 6, 0] }
+                          : { y: [0, idx % 2 === 0 ? -5 : 5, 0] }
                       }
                       transition={{
                         duration: item.speed,
@@ -342,7 +302,7 @@ function Hero({ isReady = true }) {
                         ease: "easeInOut",
                       }}
                     >
-                      <TechIcon size={20} style={{ color: item.color }} />
+                      <TechIcon size={21} style={{ color: item.color }} aria-hidden="true" />
                     </motion.span>
                   </motion.div>
                 </div>

@@ -1,5 +1,4 @@
-import { useState, useEffect, useRef } from "react";
-import { motion, useInView, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   FaReact,
   FaJs,
@@ -11,7 +10,20 @@ import {
   FaGitAlt,
   FaGithub,
 } from "react-icons/fa";
-import { Webhook, Layout, Server, GitBranch, Sparkles } from "lucide-react";
+import { SiSocketdotio, SiPostman } from "react-icons/si";
+import { VscVscode } from "react-icons/vsc";
+import {
+  Webhook,
+  Layout,
+  Server,
+  Database,
+  Wrench,
+  Sparkles,
+  Users,
+  Lightbulb,
+  FolderKanban,
+  MessageSquare,
+} from "lucide-react";
 import {
   skillCategories,
   currentlyLearning,
@@ -27,21 +39,27 @@ const skillIconMap = {
   nodejs: { Icon: FaNodeJs, color: "#4ade80" },
   php: { Icon: FaPhp, color: "#a78bfa" },
   api: { Icon: Webhook, color: "#22d3ee" },
+  socketio: { Icon: SiSocketdotio, color: "var(--text-heading)" },
   mysql: { Icon: FaDatabase, color: "#38bdf8" },
+  sql: { Icon: Database, color: "#60a5fa" },
   git: { Icon: FaGitAlt, color: "#f87171" },
-  github: { Icon: FaGithub, color: "#e2e8f0" },
-};
-
-const levelPercentMap = {
-  Advanced: 0.9,
-  Intermediate: 0.72,
-  Beginner: 0.45,
+  github: { Icon: FaGithub, color: "var(--text-heading)" },
+  vscode: { Icon: VscVscode, color: "#3b82f6" },
+  postman: { Icon: SiPostman, color: "#fb923c" },
 };
 
 const categoryIconMap = {
   frontend: Layout,
   backend: Server,
-  "database-tools": GitBranch,
+  database: Database,
+  tools: Wrench,
+};
+
+const professionalIconMap = {
+  teamwork: Users,
+  creativity: Lightbulb,
+  management: FolderKanban,
+  communication: MessageSquare,
 };
 
 const marqueeItems = [
@@ -51,10 +69,14 @@ const marqueeItems = [
   { name: "CSS3", iconKey: "css" },
   { name: "Node.js", iconKey: "nodejs" },
   { name: "PHP", iconKey: "php" },
-  { name: "MySQL", iconKey: "mysql" },
   { name: "REST APIs", iconKey: "api" },
+  { name: "Socket.IO", iconKey: "socketio" },
+  { name: "MySQL", iconKey: "mysql" },
+  { name: "SQL", iconKey: "sql" },
   { name: "Git", iconKey: "git" },
   { name: "GitHub", iconKey: "github" },
+  { name: "VS Code", iconKey: "vscode" },
+  { name: "Postman", iconKey: "postman" },
 ];
 
 const containerVariants = {
@@ -65,124 +87,13 @@ const containerVariants = {
 };
 
 const cardVariants = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 20 },
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+    transition: { duration: 0.45, ease: [0.22, 1, 0.36, 1] },
   },
 };
-
-const RING_SIZE = 120;
-const RING_RADIUS = 48;
-const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-
-function ProfessionalSkillCard({ skill, index }) {
-  const cardRef = useRef(null);
-  const isInView = useInView(cardRef, { once: true, amount: 0.3 });
-  const prefersReducedMotion = useReducedMotion();
-  const [displayValue, setDisplayValue] = useState(0);
-
-  useEffect(() => {
-    if (!isInView || prefersReducedMotion) return undefined;
-
-    const duration = 1200;
-    const delayMs = index * 100;
-    let frameId = null;
-    let delayTimer = null;
-
-    delayTimer = setTimeout(() => {
-      const start = performance.now();
-      const tick = (now) => {
-        const progress = Math.min((now - start) / duration, 1);
-        const eased = 1 - Math.pow(1 - progress, 3);
-        setDisplayValue(Math.round(eased * skill.percentage));
-        if (progress < 1) {
-          frameId = requestAnimationFrame(tick);
-        }
-      };
-      frameId = requestAnimationFrame(tick);
-    }, delayMs);
-
-    return () => {
-      if (delayTimer !== null) clearTimeout(delayTimer);
-      if (frameId !== null) cancelAnimationFrame(frameId);
-    };
-  }, [isInView, index, skill.percentage, prefersReducedMotion]);
-
-  const finalPercent = prefersReducedMotion ? skill.percentage : displayValue;
-  const targetOffset = RING_CIRCUMFERENCE * (1 - skill.percentage / 100);
-  const gradId = `profGrad-${index}`;
-
-  return (
-    <motion.div
-      ref={cardRef}
-      className="prof-skill-card"
-      tabIndex={0}
-      role="group"
-      aria-label={`${skill.name} ${skill.percentage} percent`}
-      initial={{ opacity: 0, y: 20 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.2 }}
-      transition={{ duration: 0.45, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-    >
-      <div className="prof-ring-wrap">
-        <svg
-          width={RING_SIZE}
-          height={RING_SIZE}
-          viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`}
-          className="prof-ring-svg"
-          aria-hidden="true"
-        >
-          <defs>
-            <linearGradient id={gradId} x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="var(--primary)" />
-              <stop offset="100%" stopColor="var(--secondary)" />
-            </linearGradient>
-          </defs>
-
-          <circle
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_RADIUS}
-            className="prof-ring-track"
-            strokeWidth="8"
-            fill="none"
-          />
-
-          <motion.circle
-            cx={RING_SIZE / 2}
-            cy={RING_SIZE / 2}
-            r={RING_RADIUS}
-            stroke={`url(#${gradId})`}
-            strokeWidth="8"
-            strokeLinecap="round"
-            fill="none"
-            strokeDasharray={RING_CIRCUMFERENCE}
-            initial={{
-              strokeDashoffset: prefersReducedMotion ? targetOffset : RING_CIRCUMFERENCE,
-            }}
-            animate={
-              isInView
-                ? { strokeDashoffset: targetOffset }
-                : { strokeDashoffset: prefersReducedMotion ? targetOffset : RING_CIRCUMFERENCE }
-            }
-            transition={{
-              duration: prefersReducedMotion ? 0 : 1.2,
-              delay: prefersReducedMotion ? 0 : index * 0.1,
-              ease: "easeOut",
-            }}
-            transform={`rotate(-90 ${RING_SIZE / 2} ${RING_SIZE / 2})`}
-          />
-        </svg>
-
-        <span className="prof-ring-value">{finalPercent}%</span>
-      </div>
-
-      <span className="prof-skill-label">{skill.name}</span>
-    </motion.div>
-  );
-}
 
 function Skills() {
   const prefersReducedMotion = useReducedMotion();
@@ -199,7 +110,7 @@ function Skills() {
       <div className="container">
         <motion.div
           className="section-header"
-          initial={{ opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
@@ -209,7 +120,7 @@ function Skills() {
             <span>Technologies &amp; Tools</span>
             <motion.span
               className="section-title-underline"
-              initial={{ scaleX: 0 }}
+              initial={prefersReducedMotion ? false : { scaleX: 0 }}
               whileInView={{ scaleX: 1 }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
@@ -225,9 +136,9 @@ function Skills() {
         <motion.div
           className="skills-grid"
           variants={containerVariants}
-          initial="hidden"
+          initial={prefersReducedMotion ? false : "hidden"}
           whileInView="visible"
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, amount: 0.12 }}
         >
           {skillCategories.map((category) => {
             const CategoryIcon = categoryIconMap[category.id] || Layout;
@@ -241,48 +152,33 @@ function Skills() {
                 <div className="skill-card-spotlight" aria-hidden="true" />
 
                 <div className="skill-category-header">
-                  <div className="skill-category-icon">
+                  <div className="skill-category-icon" aria-hidden="true">
                     <CategoryIcon size={20} />
                   </div>
-                  <div>
+                  <div className="skill-category-meta">
                     <h3 className="skill-category-title">{category.title}</h3>
                     <p className="skill-category-desc">{category.description}</p>
                   </div>
                 </div>
 
-                <div className="skill-items">
+                <div className="skill-tiles-grid">
                   {category.skills.map((skill) => {
                     const entry = skillIconMap[skill.iconKey];
                     const SkillIcon = entry?.Icon;
-                    const iconColor = entry?.color || "var(--accent)";
-                    const fillScale = levelPercentMap[skill.level] || 0.7;
+                    const iconColor = entry?.color || "var(--primary)";
 
                     return (
-                      <div key={skill.name} className="skill-row">
-                        <div className="skill-row-top">
-                          <div className="skill-row-left">
-                            {SkillIcon && (
-                              <span className="skill-pill-icon" style={{ color: iconColor }}>
-                                <SkillIcon size={18} />
-                              </span>
-                            )}
-                            <span className="skill-pill-name">{skill.name}</span>
-                          </div>
-                          {skill.level && (
-                            <span className={`skill-level-badge level-${skill.level.toLowerCase()}`}>
-                              {skill.level}
-                            </span>
-                          )}
-                        </div>
-                        <div className="skill-bar-track" aria-hidden="true">
-                          <motion.span
-                            className="skill-bar-fill"
-                            initial={{ scaleX: prefersReducedMotion ? fillScale : 0 }}
-                            whileInView={{ scaleX: fillScale }}
-                            viewport={{ once: true, amount: 0.4 }}
-                            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-                          />
-                        </div>
+                      <div key={skill.name} className="skill-tile">
+                        {SkillIcon && (
+                          <span
+                            className="skill-tile-icon"
+                            style={{ color: iconColor }}
+                            aria-hidden="true"
+                          >
+                            <SkillIcon size={17} />
+                          </span>
+                        )}
+                        <span className="skill-tile-name">{skill.name}</span>
                       </div>
                     );
                   })}
@@ -300,11 +196,29 @@ function Skills() {
               <span className="prof-skills-underline" aria-hidden="true" />
             </div>
 
-            <div className="prof-skills-grid">
-              {professionalSkills.map((skill, index) => (
-                <ProfessionalSkillCard key={skill.name} skill={skill} index={index} />
-              ))}
-            </div>
+            <motion.div
+              className="prof-skills-grid"
+              variants={containerVariants}
+              initial={prefersReducedMotion ? false : "hidden"}
+              whileInView="visible"
+              viewport={{ once: true, amount: 0.15 }}
+            >
+              {professionalSkills.map((skill) => {
+                const ProfIcon = professionalIconMap[skill.iconKey] || Users;
+                return (
+                  <motion.div
+                    key={skill.name}
+                    className="glass-card prof-skill-card"
+                    variants={cardVariants}
+                  >
+                    <span className="prof-skill-icon-box" aria-hidden="true">
+                      <ProfIcon size={20} />
+                    </span>
+                    <span className="prof-skill-label">{skill.name}</span>
+                  </motion.div>
+                );
+              })}
+            </motion.div>
           </div>
         )}
 
@@ -314,10 +228,12 @@ function Skills() {
             {[...marqueeItems, ...marqueeItems].map((item, idx) => {
               const entry = skillIconMap[item.iconKey];
               const ItemIcon = entry?.Icon;
-              const iconColor = entry?.color || "var(--accent)";
+              const iconColor = entry?.color || "var(--primary)";
               return (
                 <div key={`${item.name}-${idx}`} className="marquee-chip">
-                  {ItemIcon && <ItemIcon size={16} style={{ color: iconColor }} aria-hidden="true" />}
+                  {ItemIcon && (
+                    <ItemIcon size={16} style={{ color: iconColor }} aria-hidden="true" />
+                  )}
                   <span>{item.name}</span>
                 </div>
               );
@@ -329,7 +245,7 @@ function Skills() {
         {currentlyLearning && currentlyLearning.length > 0 && (
           <motion.div
             className="glass-card learning-strip"
-            initial={{ opacity: 0, y: 20 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.1 }}

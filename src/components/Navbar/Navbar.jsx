@@ -44,6 +44,7 @@ function Navbar({ dark, onToggleTheme, activeSection, onSelectSection }) {
     const handleScroll = () => {
       setScrolled(window.scrollY > 24);
     };
+    handleScroll();
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -69,6 +70,7 @@ function Navbar({ dark, onToggleTheme, activeSection, onSelectSection }) {
     if (onSelectSection && id) {
       onSelectSection(id);
     }
+    document.body.style.overflow = "";
     setMenuOpen(false);
   };
 
@@ -76,7 +78,7 @@ function Navbar({ dark, onToggleTheme, activeSection, onSelectSection }) {
     <>
       <motion.div
         className="scroll-progress-bar"
-        style={{ scaleX }}
+        style={{ scaleX, opacity: scrolled ? 1 : 0 }}
         aria-hidden="true"
       />
 

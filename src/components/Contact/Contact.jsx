@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Mail, MapPin, Send, AlertCircle, Info, Copy, Check } from "lucide-react";
 import { FaGithub, FaLinkedin } from "react-icons/fa";
 import { personalInfo } from "../../data/portfolioData";
@@ -59,12 +59,18 @@ function AnimatedCheckIcon() {
 }
 
 function Contact() {
+  const prefersReducedMotion = useReducedMotion();
   const [formValues, setFormValues] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [submitState, setSubmitState] = useState({ status: "idle", message: "" });
   const [copiedToast, setCopiedToast] = useState(false);
 
-  const hasEmail = Boolean(personalInfo.social.email && personalInfo.social.email.trim() !== "");
+  const hasGitHub = Boolean(
+    personalInfo.social.github && personalInfo.social.github.trim() !== ""
+  );
+  const hasEmail = Boolean(
+    personalInfo.social.email && personalInfo.social.email.trim() !== ""
+  );
   const hasLinkedIn = Boolean(
     personalInfo.social.linkedin && personalInfo.social.linkedin.trim() !== ""
   );
@@ -116,7 +122,7 @@ function Contact() {
       setSubmitState({
         status: "unconfigured",
         message:
-          "Input validated! Direct form delivery is not active yet because no form endpoint or email integration is configured in src/data/portfolioData.js.",
+          "Direct form delivery is not configured yet. Please reach out using the social links or configure a form endpoint in src/data/portfolioData.js.",
       });
       return;
     }
@@ -156,17 +162,17 @@ function Contact() {
       <div className="container">
         <motion.div
           className="section-header"
-          initial={{ opacity: 0, y: 20 }}
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.5 }}
         >
           <span className="section-eyebrow">Contact</span>
           <h2 className="section-title section-title-decorated">
-            <span>Get In Touch</span>
+            <span>Let&apos;s Connect</span>
             <motion.span
               className="section-title-underline"
-              initial={{ scaleX: 0 }}
+              initial={prefersReducedMotion ? false : { scaleX: 0 }}
               whileInView={{ scaleX: 1 }}
               viewport={{ once: true, amount: 0.5 }}
               transition={{ duration: 0.6, delay: 0.15, ease: [0.22, 1, 0.36, 1] }}
@@ -174,26 +180,26 @@ function Contact() {
             />
           </h2>
           <p className="section-subtitle">
-            Open to Software Engineering internship opportunities, collaborative projects, and
-            technical conversations.
+            Have a project in mind, a question, or an opportunity to collaborate? I&apos;d love to
+            hear from you. Let&apos;s connect and build something meaningful together.
           </p>
         </motion.div>
 
         <div className="contact-grid">
           <motion.div
             className="contact-info-column"
-            initial={{ opacity: 0, y: 24 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5 }}
           >
-            <div className="glass-card contact-card">
-              <div className="contact-card-icon">
-                <Mail size={20} />
-              </div>
-              <div className="contact-card-content">
-                <h3 className="contact-card-title">Email</h3>
-                {hasEmail ? (
+            {hasEmail && (
+              <div className="glass-card contact-card">
+                <div className="contact-card-icon" aria-hidden="true">
+                  <Mail size={20} />
+                </div>
+                <div className="contact-card-content">
+                  <h3 className="contact-card-title">Email</h3>
                   <div className="contact-email-row">
                     <a href={`mailto:${personalInfo.social.email}`} className="contact-card-link">
                       {personalInfo.social.email}
@@ -205,20 +211,41 @@ function Contact() {
                       aria-label="Copy email address"
                       title="Click to copy email"
                     >
-                      {copiedToast ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copiedToast ? "Copied" : "Copy"}</span>
+                      <AnimatePresence mode="wait" initial={false}>
+                        {copiedToast ? (
+                          <motion.span
+                            key="copied"
+                            className="copy-btn-inner"
+                            initial={{ opacity: 0, scale: 0.85 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.85 }}
+                            transition={{ duration: 0.15 }}
+                          >
+                            <Check size={14} aria-hidden="true" />
+                            <span>Copied</span>
+                          </motion.span>
+                        ) : (
+                          <motion.span
+                            key="copy"
+                            className="copy-btn-inner"
+                            initial={{ opacity: 0, scale: 0.85 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            exit={{ opacity: 0, scale: 0.85 }}
+                            transition={{ duration: 0.15 }}
+                          >
+                            <Copy size={14} aria-hidden="true" />
+                            <span>Copy</span>
+                          </motion.span>
+                        )}
+                      </AnimatePresence>
                     </button>
                   </div>
-                ) : (
-                  <p className="contact-card-pending">
-                    Not yet configured (add in <code>portfolioData.js</code>)
-                  </p>
-                )}
+                </div>
               </div>
-            </div>
+            )}
 
             <div className="glass-card contact-card">
-              <div className="contact-card-icon">
+              <div className="contact-card-icon" aria-hidden="true">
                 <MapPin size={20} />
               </div>
               <div className="contact-card-content">
@@ -227,56 +254,62 @@ function Contact() {
               </div>
             </div>
 
-            <div className="glass-card contact-socials-card">
-              <span className="contact-socials-label">Connect Online</span>
-              <div className="contact-socials-row">
-                <a
-                  href={personalInfo.social.github}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="contact-social-icon-btn"
-                  aria-label="GitHub Profile"
-                  data-tooltip="GitHub"
-                >
-                  <FaGithub size={20} />
-                </a>
+            {(hasGitHub || hasLinkedIn || hasEmail) && (
+              <div className="glass-card contact-socials-card">
+                <span className="contact-socials-label">Connect Online</span>
+                <div className="contact-socials-row">
+                  {hasGitHub && (
+                    <a
+                      href={personalInfo.social.github}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="contact-social-icon-btn"
+                      aria-label="GitHub Profile"
+                      data-tooltip="GitHub"
+                    >
+                      <FaGithub size={20} aria-hidden="true" />
+                    </a>
+                  )}
 
-                {hasLinkedIn && (
-                  <a
-                    href={personalInfo.social.linkedin}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="contact-social-icon-btn"
-                    aria-label="LinkedIn Profile"
-                    data-tooltip="LinkedIn"
-                  >
-                    <FaLinkedin size={20} />
-                  </a>
-                )}
+                  {hasLinkedIn && (
+                    <a
+                      href={personalInfo.social.linkedin}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="contact-social-icon-btn"
+                      aria-label="LinkedIn Profile"
+                      data-tooltip="LinkedIn"
+                    >
+                      <FaLinkedin size={20} aria-hidden="true" />
+                    </a>
+                  )}
 
-                {hasEmail && (
-                  <a
-                    href={`mailto:${personalInfo.social.email}`}
-                    className="contact-social-icon-btn"
-                    aria-label="Send Email"
-                    data-tooltip="Email"
-                  >
-                    <Mail size={20} />
-                  </a>
-                )}
+                  {hasEmail && (
+                    <a
+                      href={`mailto:${personalInfo.social.email}`}
+                      className="contact-social-icon-btn"
+                      aria-label="Send Email"
+                      data-tooltip="Email"
+                    >
+                      <Mail size={20} aria-hidden="true" />
+                    </a>
+                  )}
+                </div>
               </div>
-            </div>
+            )}
           </motion.div>
 
           <motion.form
             className="glass-card contact-form"
             onSubmit={handleSubmit}
             noValidate
-            initial={{ opacity: 0, y: 24 }}
+            initial={prefersReducedMotion ? false : { opacity: 0, y: 24 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
+            transition={{ duration: 0.5, delay: 0.08 }}
           >
+            <h3 className="contact-form-heading">Send me a message</h3>
+
             <div className="form-row">
               <div className="form-group">
                 <div className="floating-field">
@@ -369,8 +402,8 @@ function Contact() {
                 role="status"
                 aria-live="polite"
               >
-                {submitState.status === "error" && <AlertCircle size={18} />}
-                {submitState.status === "unconfigured" && <Info size={18} />}
+                {submitState.status === "error" && <AlertCircle size={18} aria-hidden="true" />}
+                {submitState.status === "unconfigured" && <Info size={18} aria-hidden="true" />}
                 {submitState.status === "success" && <AnimatedCheckIcon />}
                 <span>{submitState.message}</span>
               </div>
@@ -381,7 +414,7 @@ function Contact() {
               className="btn btn-primary btn-submit"
               disabled={submitState.status === "submitting"}
             >
-              <Send size={17} />
+              <Send size={17} aria-hidden="true" />
               <span>
                 {submitState.status === "submitting" ? "Sending..." : "Send Message"}
               </span>

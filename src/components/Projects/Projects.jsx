@@ -8,13 +8,22 @@ import {
   useTransform,
 } from "framer-motion";
 import { FaGithub } from "react-icons/fa";
-import { ExternalLink, Sparkles, Eye, X, CheckCircle2 } from "lucide-react";
+import {
+  ExternalLink,
+  Sparkles,
+  Eye,
+  X,
+  CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
+} from "lucide-react";
 import { projectsData, projectCategories } from "../../data/projectsData";
 import "./Projects.css";
 
 function ProjectCard({ project, index, onOpenDetails }) {
   const prefersReducedMotion = useReducedMotion();
   const [imageLoaded, setImageLoaded] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -57,8 +66,12 @@ function ProjectCard({ project, index, onOpenDetails }) {
           ? undefined
           : { rotateX: tiltX, rotateY: tiltY, transformPerspective: 900 }
       }
+      onMouseEnter={() => setIsHovered(true)}
       onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      onMouseLeave={() => {
+        setIsHovered(false);
+        handleMouseLeave();
+      }}
     >
       <div className="project-cursor-border" aria-hidden="true" />
 
@@ -82,25 +95,28 @@ function ProjectCard({ project, index, onOpenDetails }) {
           loading="lazy"
           onLoad={() => setImageLoaded(true)}
         />
-        <div className="project-media-overlay" aria-hidden="true">
-          <span className="project-preview-pill">
-            <Eye size={14} />
-            <span>Project Details</span>
+        {isHovered && project.previewVideo && !prefersReducedMotion && (
+          <video
+            src={project.previewVideo}
+            className="project-preview-video"
+            autoPlay
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            aria-hidden="true"
+          />
+        )}
+        <span className="project-media-category">{project.category}</span>
+        {project.featured && (
+          <span className="project-media-featured">
+            <Sparkles size={12} aria-hidden="true" />
+            Featured
           </span>
-        </div>
+        )}
       </div>
 
       <div className="project-content">
-        <div className="project-meta-row">
-          <span className="project-category">{project.category}</span>
-          {project.featured && (
-            <span className="featured-badge">
-              <Sparkles size={12} aria-hidden="true" />
-              Featured
-            </span>
-          )}
-        </div>
-
         <h3 className="project-title">{project.title}</h3>
         <p className="project-summary">{project.summary}</p>
 
@@ -153,6 +169,26 @@ function ProjectCard({ project, index, onOpenDetails }) {
 
 function ProjectModal({ project, onClose }) {
   const dialogRef = useRef(null);
+  const [slideIndex, setSlideIndex] = useState(0);
+
+  const gallery = useMemo(() => {
+    if (!project) return [];
+    if (project.screenshots && project.screenshots.length > 0) {
+      return project.screenshots;
+    }
+    return [{ src: project.image, label: project.title }];
+  }, [project]);
+
+  const hasMultipleSlides = gallery.length > 1;
+  const activeSlide = gallery[slideIndex] || gallery[0];
+
+  const handlePrevSlide = () => {
+    setSlideIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
+  };
+
+  const handleNextSlide = () => {
+    setSlideIndex((prev) => (prev + 1) % gallery.length);
+  };
 
   useEffect(() => {
     if (!project) return undefined;
@@ -181,6 +217,16 @@ function ProjectModal({ project, onClose }) {
         return;
       }
 
+      if (hasMultipleSlides && e.key === "ArrowLeft") {
+        setSlideIndex((prev) => (prev - 1 + gallery.length) % gallery.length);
+        return;
+      }
+
+      if (hasMultipleSlides && e.key === "ArrowRight") {
+        setSlideIndex((prev) => (prev + 1) % gallery.length);
+        return;
+      }
+
       if (e.key === "Tab") {
         const focusable = getFocusable();
         if (focusable.length === 0) return;
@@ -206,7 +252,7 @@ function ProjectModal({ project, onClose }) {
         previousFocus.focus();
       }
     };
-  }, [project, onClose]);
+  }, [project, onClose, hasMultipleSlides, gallery.length]);
 
   if (!project) return null;
 
@@ -250,11 +296,40 @@ function ProjectModal({ project, onClose }) {
 
         <div className="project-modal-body">
           <div className="project-modal-media">
-            <img
-              src={project.image}
-              alt={`${project.title} full preview`}
-              className="project-modal-img"
-            />
+            {activeSlide && (
+              <img
+                src={activeSlide.src}
+                alt={`${project.title} — ${activeSlide.label}`}
+                className="project-modal-img"
+              />
+            )}
+
+            {hasMultipleSlides && (
+              <>
+                <button
+                  type="button"
+                  className="project-modal-nav project-modal-prev"
+                  onClick={handlePrevSlide}
+                  aria-label="Previous screenshot"
+                >
+                  <ChevronLeft size={18} />
+                </button>
+                <button
+                  type="button"
+                  className="project-modal-nav project-modal-next"
+                  onClick={handleNextSlide}
+                  aria-label="Next screenshot"
+                >
+                  <ChevronRight size={18} />
+                </button>
+                <div className="project-modal-slide-caption">
+                  <span>{activeSlide?.label}</span>
+                  <span>
+                    {slideIndex + 1} / {gallery.length}
+                  </span>
+                </div>
+              </>
+            )}
           </div>
 
           <p className="project-modal-summary">{project.summary}</p>
@@ -319,7 +394,7 @@ function Projects() {
 
   return (
     <section className="section" id="projects">
-      <div className="container">
+      <div className="container projects-container">
         <motion.div
           className="section-header"
           initial={{ opacity: 0, y: 20 }}
@@ -379,7 +454,11 @@ function Projects() {
 
       <AnimatePresence>
         {activeProject && (
-          <ProjectModal project={activeProject} onClose={() => setActiveProject(null)} />
+          <ProjectModal
+            key={activeProject.id}
+            project={activeProject}
+            onClose={() => setActiveProject(null)}
+          />
         )}
       </AnimatePresence>
     </section>

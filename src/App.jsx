@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, lazy, Suspense } from "react";
+import { useState, useEffect, useCallback, useRef, lazy, Suspense } from "react";
 import { MotionConfig, AnimatePresence } from "framer-motion";
 import Lenis from "lenis";
 import Preloader from "./components/Preloader/Preloader";
@@ -41,6 +41,9 @@ function App() {
     }
   });
   const [activeSection, setActiveSection] = useState("home");
+  const lenisRef = useRef(null);
+  const programmaticTargetRef = useRef(null);
+  const programmaticTimerRef = useRef(null);
 
   const handlePreloaderComplete = useCallback(() => {
     try {
@@ -77,6 +80,7 @@ function App() {
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
     });
+    lenisRef.current = lenis;
 
     let rafId = null;
     const raf = (time) => {
@@ -85,36 +89,94 @@ function App() {
     };
     rafId = requestAnimationFrame(raf);
 
+    return () => {
+      if (rafId !== null) cancelAnimationFrame(rafId);
+      lenisRef.current = null;
+      lenis.destroy();
+    };
+  }, []);
+
+  // Anchor navigation with accurate Navbar + breathing-room offset
+  useEffect(() => {
+    const getScrollTargetTop = (targetEl, id) => {
+      if (id === "home") return 0;
+
+      const navEl = document.querySelector(".navbar-outer");
+      const navHeight = navEl ? navEl.getBoundingClientRect().height : 74;
+      const breathingRoom = 28;
+      const anchorEl = targetEl.querySelector(".section-header") || targetEl;
+      const anchorTop = anchorEl.getBoundingClientRect().top + window.scrollY;
+      return Math.max(0, anchorTop - navHeight - breathingRoom);
+    };
+
     const handleAnchorClick = (e) => {
       const anchor = e.target.closest('a[href^="#"]');
       if (!anchor) return;
       const hash = anchor.getAttribute("href");
       if (!hash || hash === "#") return;
-      const targetEl = document.querySelector(hash);
+      const id = hash.slice(1);
+      const targetEl = document.getElementById(id);
       if (!targetEl) return;
+
       e.preventDefault();
-      lenis.scrollTo(targetEl, { offset: -92 });
+      setActiveSection(id);
+
+      if (programmaticTimerRef.current) {
+        clearTimeout(programmaticTimerRef.current);
+      }
+      programmaticTargetRef.current = id;
+      programmaticTimerRef.current = setTimeout(() => {
+        programmaticTargetRef.current = null;
+      }, 1250);
+
+      requestAnimationFrame(() => {
+        const freshTarget = document.getElementById(id);
+        if (!freshTarget) return;
+        const top = getScrollTargetTop(freshTarget, id);
+
+        if (lenisRef.current) {
+          lenisRef.current.scrollTo(top, {
+            onComplete: () => {
+              programmaticTargetRef.current = null;
+            },
+          });
+        } else {
+          const prefersReduced =
+            typeof window !== "undefined" &&
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({
+            top,
+            behavior: prefersReduced ? "auto" : "smooth",
+          });
+        }
+      });
     };
 
     document.addEventListener("click", handleAnchorClick);
-
     return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
       document.removeEventListener("click", handleAnchorClick);
-      lenis.destroy();
+      if (programmaticTimerRef.current) {
+        clearTimeout(programmaticTimerRef.current);
+      }
     };
   }, []);
 
-  // Deterministic scroll spy
+  // Deterministic scroll spy synchronized with section headers and lazy-loaded heights
   useEffect(() => {
     const sectionIds = navLinks.map((item) => item.id);
     let rafId = null;
 
     const updateActiveSection = () => {
       rafId = null;
+
+      if (programmaticTargetRef.current) {
+        setActiveSection(programmaticTargetRef.current);
+        return;
+      }
+
       const navEl = document.querySelector(".navbar-outer");
-      const navHeight = navEl ? navEl.getBoundingClientRect().height : 72;
-      const triggerOffset = navHeight + 36;
+      const navHeight = navEl ? navEl.getBoundingClientRect().height : 74;
+      const triggerOffset = navHeight + 72;
 
       const atBottom =
         window.innerHeight + window.scrollY >=
@@ -128,7 +190,8 @@ function App() {
       for (const id of sectionIds) {
         const el = document.getElementById(id);
         if (!el) continue;
-        if (el.getBoundingClientRect().top <= triggerOffset) {
+        const anchorEl = id === "home" ? el : el.querySelector(".section-header") || el;
+        if (anchorEl.getBoundingClientRect().top <= triggerOffset) {
           currentId = id;
         }
       }
@@ -141,14 +204,35 @@ function App() {
       }
     };
 
+    const handleUserScrollInput = () => {
+      if (programmaticTargetRef.current) {
+        programmaticTargetRef.current = null;
+        if (programmaticTimerRef.current) {
+          clearTimeout(programmaticTimerRef.current);
+        }
+      }
+    };
+
     updateActiveSection();
     window.addEventListener("scroll", handleScroll, { passive: true });
     window.addEventListener("resize", handleScroll, { passive: true });
+    window.addEventListener("wheel", handleUserScrollInput, { passive: true });
+    window.addEventListener("touchstart", handleUserScrollInput, { passive: true });
+
+    let resizeObserver = null;
+    const mainEl = document.getElementById("main-content");
+    if (mainEl && typeof ResizeObserver !== "undefined") {
+      resizeObserver = new ResizeObserver(handleScroll);
+      resizeObserver.observe(mainEl);
+    }
 
     return () => {
       if (rafId !== null) cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", handleScroll);
       window.removeEventListener("resize", handleScroll);
+      window.removeEventListener("wheel", handleUserScrollInput);
+      window.removeEventListener("touchstart", handleUserScrollInput);
+      if (resizeObserver) resizeObserver.disconnect();
     };
   }, []);
 

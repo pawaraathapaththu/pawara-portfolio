@@ -6,15 +6,16 @@
 .contact-bg-glow {
   position: absolute;
   left: 50%;
-  top: 45%;
+  top: 48%;
   width: 680px;
   height: 420px;
   transform: translate(-50%, -50%);
   border-radius: 50%;
   background: radial-gradient(
     ellipse,
-    color-mix(in srgb, var(--primary) 12%, transparent) 0%,
-    transparent 72%
+    color-mix(in srgb, var(--primary) 11%, transparent) 0%,
+    color-mix(in srgb, var(--secondary) 7%, transparent) 46%,
+    transparent 74%
   );
   filter: blur(80px);
   pointer-events: none;
@@ -27,7 +28,7 @@
     transform: translate(-50%, -50%) scale(1);
   }
   50% {
-    transform: translate(-48%, -54%) scale(1.06);
+    transform: translate(-48%, -53%) scale(1.05);
   }
 }
 
@@ -35,26 +36,26 @@
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: 0.9fr 1.3fr;
-  gap: 26px;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  gap: var(--space-3);
   align-items: start;
 }
 
 .contact-info-column {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
 }
 
 .contact-card {
-  padding: 18px 20px;
+  padding: 20px 22px;
   display: flex;
   align-items: center;
   gap: 16px;
 }
 
 .contact-card:hover {
-  transform: translateY(-2px);
+  transform: translateY(-4px);
 }
 
 .contact-card-icon {
@@ -63,7 +64,8 @@
   width: 44px;
   height: 44px;
   border-radius: var(--radius-sm);
-  background: var(--primary-soft);
+  background: linear-gradient(135deg, var(--primary-soft), var(--secondary-soft));
+  border: 1px solid var(--primary-border);
   color: var(--primary);
   flex-shrink: 0;
 }
@@ -74,9 +76,9 @@
 }
 
 .contact-card-title {
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 700;
-  color: var(--text-strong);
+  color: var(--text-heading);
   margin-bottom: 3px;
 }
 
@@ -100,7 +102,6 @@
 .copy-email-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
   padding: 4px 10px;
   border-radius: var(--radius-full);
   background: var(--primary-soft);
@@ -109,7 +110,16 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color var(--transition-fast), color var(--transition-fast), transform var(--transition-fast);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.copy-btn-inner {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
 }
 
 .copy-email-btn:hover {
@@ -118,35 +128,29 @@
 }
 
 .copy-email-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
-.contact-card-text,
-.contact-card-pending {
-  font-size: 13.5px;
+.contact-card-text {
+  font-size: 14px;
   color: var(--text-body);
 }
 
-.contact-card-pending code {
-  font-family: "JetBrains Mono", monospace;
-  font-size: 12px;
-}
-
-/* Social Link Icons with Hover Lift, Glow & Tooltip */
+/* Circular Social Link Buttons with Hover Glow, Lift & Tooltip */
 
 .contact-socials-card {
-  padding: 18px 20px;
+  padding: 20px 22px;
   display: flex;
   flex-direction: column;
-  gap: 12px;
+  gap: 14px;
 }
 
 .contact-socials-label {
-  font-size: 12.5px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
 }
 
 .contact-socials-row {
@@ -161,24 +165,28 @@
   place-items: center;
   width: 44px;
   height: 44px;
-  border-radius: var(--radius-sm);
-  background: var(--surface-subtle);
+  border-radius: var(--radius-full);
+  background: var(--card);
   border: 1px solid var(--border);
   color: var(--text-body);
   transition:
     transform var(--transition-fast),
     border-color var(--transition-fast),
-    color var(--transition-fast);
+    color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
 }
 
 .contact-social-icon-btn:hover {
   transform: translateY(-3px);
-  border-color: var(--primary);
+  border-color: var(--primary-border);
+  background: var(--primary-soft);
   color: var(--primary);
+  box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--primary) 38%, transparent);
 }
 
 .contact-social-icon-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.98);
 }
 
 .contact-social-icon-btn::after {
@@ -212,15 +220,22 @@
    ========================================================================== */
 
 .contact-form {
-  padding: 30px;
+  padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 18px;
 }
 
+.contact-form-heading {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text-heading);
+  letter-spacing: -0.02em;
+}
+
 .form-row {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 16px;
 }
 
@@ -228,6 +243,7 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+  min-width: 0;
 }
 
 .floating-field {
@@ -237,11 +253,11 @@
 .floating-field input,
 .floating-field textarea {
   width: 100%;
-  padding: 20px 14px 8px;
+  padding: 21px 14px 8px;
   border-radius: var(--radius-sm);
   background: var(--input-bg);
   border: 1px solid var(--border);
-  color: var(--text-strong);
+  color: var(--text-heading);
   font-size: 14.5px;
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
@@ -257,7 +273,7 @@
   top: 15px;
   font-size: 14px;
   font-weight: 500;
-  color: var(--muted);
+  color: var(--text-muted);
   pointer-events: none;
   transform-origin: left top;
   transition:
@@ -328,7 +344,27 @@
 }
 
 .btn-submit {
-  align-self: flex-start;
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  padding: 13px 22px;
+}
+
+.btn-submit::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.25), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.55s ease;
+  pointer-events: none;
+}
+
+.btn-submit:hover:not(:disabled)::after {
+  left: 140%;
 }
 
 /* Copy Email Toast */
@@ -364,10 +400,16 @@
   }
 
   .contact-form {
-    padding: 22px;
+    padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-bg-glow {
+    animation: none;
   }
 
-  .btn-submit {
-    width: 100%;
+  .btn-submit::after {
+    display: none;
   }
 }

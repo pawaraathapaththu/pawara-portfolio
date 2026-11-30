@@ -24,6 +24,31 @@ export const projectsData = [
     image: "/projects/aqua-glow.svg",
   },
   {
+    id: "kmp-online-fashion-store",
+    title: "K.M.P Online Fashion Store",
+    category: "Full-Stack",
+    featured: false,
+    summary:
+      "A fashion e-commerce web application with product browsing, shopping cart, user authentication, and an admin dashboard.",
+    highlights: [
+      "Customer storefront with product browsing, filtering, and shopping cart workflows.",
+      "User authentication and session-based account management built with PHP and MySQL.",
+      "Admin dashboard for managing products, inventory, and customer orders.",
+    ],
+    technologies: ["HTML", "CSS", "JavaScript", "PHP", "MySQL"],
+    githubUrl: "https://github.com/pawaraathapaththu/K_M_P-ONLINE-FASHION-STORE",
+    liveUrl: null,
+    image: "/images/projects/kmp/home-page.webp",
+    previewVideo: "/images/projects/kmp/kmp-preview.mp4",
+    screenshots: [
+      { src: "/images/projects/kmp/home-page.webp", label: "Home Page" },
+      { src: "/images/projects/kmp/login.webp", label: "Login" },
+      { src: "/images/projects/kmp/user-form.webp", label: "User Form" },
+      { src: "/images/projects/kmp/admin-dashboard.webp", label: "Admin Dashboard" },
+      { src: "/images/projects/kmp/product-management.webp", label: "Product Management" },
+    ],
+  },
+  {
     id: "taskflow-workspace",
     title: "TaskFlow Workspace",
     category: "Frontend",

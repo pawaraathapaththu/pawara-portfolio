@@ -108,32 +108,43 @@ export const skillCategories = [
   {
     id: "frontend",
     title: "Frontend Development",
-    description: "Building responsive, accessible, and interactive user interfaces.",
+    description: "Responsive, accessible, and interactive user interfaces.",
     skills: [
-      { name: "React.js", iconKey: "react", level: "Intermediate" },
-      { name: "JavaScript", iconKey: "javascript", level: "Intermediate" },
-      { name: "HTML", iconKey: "html", level: "Advanced" },
-      { name: "CSS", iconKey: "css", level: "Intermediate" },
+      { name: "React.js", iconKey: "react" },
+      { name: "JavaScript", iconKey: "javascript" },
+      { name: "HTML5", iconKey: "html" },
+      { name: "CSS3", iconKey: "css" },
     ],
   },
   {
     id: "backend",
     title: "Backend & APIs",
-    description: "Designing server-side logic, authentication, and real-time data flows.",
+    description: "Server-side logic, RESTful services, and real-time events.",
     skills: [
-      { name: "Node.js", iconKey: "nodejs", level: "Intermediate" },
-      { name: "PHP", iconKey: "php", level: "Intermediate" },
-      { name: "REST APIs", iconKey: "api", level: "Intermediate" },
+      { name: "Node.js", iconKey: "nodejs" },
+      { name: "PHP", iconKey: "php" },
+      { name: "REST APIs", iconKey: "api" },
+      { name: "Socket.IO", iconKey: "socketio" },
     ],
   },
   {
-    id: "database-tools",
-    title: "Database & Version Control",
-    description: "Managing structured relational data and collaborative code workflows.",
+    id: "database",
+    title: "Database Management",
+    description: "Structured relational schemas, queries, and data integrity.",
     skills: [
-      { name: "MySQL", iconKey: "mysql", level: "Intermediate" },
-      { name: "Git", iconKey: "git", level: "Intermediate" },
-      { name: "GitHub", iconKey: "github", level: "Intermediate" },
+      { name: "MySQL", iconKey: "mysql" },
+      { name: "SQL", iconKey: "sql" },
+    ],
+  },
+  {
+    id: "tools",
+    title: "Development Tools",
+    description: "Version control, API testing, and daily engineering workflow.",
+    skills: [
+      { name: "Git", iconKey: "git" },
+      { name: "GitHub", iconKey: "github" },
+      { name: "VS Code", iconKey: "vscode" },
+      { name: "Postman", iconKey: "postman" },
     ],
   },
 ];
@@ -146,10 +157,10 @@ export const currentlyLearning = [
 ];
 
 export const professionalSkills = [
-  { name: "Team Work", percentage: 90 },
-  { name: "Creativity", percentage: 85 },
-  { name: "Project Management", percentage: 80 },
-  { name: "Communication", percentage: 83 },
+  { name: "Teamwork", iconKey: "teamwork" },
+  { name: "Creativity", iconKey: "creativity" },
+  { name: "Project Management", iconKey: "management" },
+  { name: "Communication", iconKey: "communication" },
 ];
 
 export { certificatesData, certificateCategories, projectsData, projectCategories };

@@ -37,7 +37,7 @@
   --danger-soft: rgba(239, 68, 68, 0.12);
   --danger-border: rgba(239, 68, 68, 0.28);
 
-  --nav-bg: rgba(7, 11, 20, 0.82);
+  --nav-bg: rgba(7, 11, 20, 0.8);
   --input-bg: rgba(11, 18, 36, 0.72);
   --surface-subtle: rgba(255, 255, 255, 0.04);
   --media-bg: #0b1224;
@@ -89,7 +89,7 @@ html.light,
   --danger-soft: rgba(220, 38, 38, 0.1);
   --danger-border: rgba(220, 38, 38, 0.26);
 
-  --nav-bg: rgba(255, 255, 255, 0.88);
+  --nav-bg: rgba(246, 248, 252, 0.8);
   --input-bg: #ffffff;
   --surface-subtle: rgba(15, 23, 42, 0.04);
   --media-bg: #eef3fb;

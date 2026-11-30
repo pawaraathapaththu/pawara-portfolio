@@ -18,6 +18,8 @@ import { certificatesData, certificateCategories } from "../../data/certificates
 import "./Certificates.css";
 
 function CertificateCard({ certificate, index, onPreview }) {
+  const [imageLoaded, setImageLoaded] = useState(false);
+
   return (
     <motion.article
       layout
@@ -44,8 +46,9 @@ function CertificateCard({ certificate, index, onPreview }) {
         <img
           src={certificate.image}
           alt={`${certificate.title} certificate preview`}
-          className="cert-thumb-img"
+          className={`cert-thumb-img ${imageLoaded ? "is-loaded" : ""}`}
           loading="lazy"
+          onLoad={() => setImageLoaded(true)}
         />
         <div className="cert-thumb-overlay">
           <span className="cert-thumb-zoom">

@@ -1,3 +1,7 @@
+.projects-container {
+  max-width: 1440px;
+}
+
 .project-filters {
   display: flex;
   flex-wrap: wrap;
@@ -41,7 +45,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   align-items: stretch;
-  gap: var(--space-3);
+  gap: 24px;
 }
 
 .project-card {
@@ -49,10 +53,19 @@
   display: flex;
   flex-direction: column;
   height: 100%;
+  border-radius: 16px;
   overflow: hidden;
   transform-style: preserve-3d;
   --mouse-x: 50%;
   --mouse-y: 50%;
+}
+
+.project-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--primary-border);
+  box-shadow:
+    var(--shadow-card),
+    0 10px 24px -14px color-mix(in srgb, var(--primary) 22%, transparent);
 }
 
 .project-cursor-border {
@@ -60,11 +73,9 @@
   inset: 0;
   border-radius: inherit;
   padding: 1px;
-  background: radial-gradient(
-    240px circle at var(--mouse-x) var(--mouse-y),
-    var(--border-strong),
-    transparent 75%
-  );
+  background: radial-gradient(240px circle at var(--mouse-x) var(--mouse-y),
+      var(--primary-border),
+      transparent 75%);
   mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
   mask-composite: exclude;
@@ -87,10 +98,20 @@
   cursor: pointer;
 }
 
+.project-media::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(7, 11, 20, 0.55) 0%, transparent 45%);
+  pointer-events: none;
+  z-index: 2;
+}
+
 .project-image {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: top center;
   filter: blur(8px);
   opacity: 0.65;
   transform: scale(1.03);
@@ -107,53 +128,57 @@
 }
 
 .project-card:hover .project-image.is-loaded {
-  transform: scale(1.05);
+  transform: scale(1.03);
 }
 
-.project-media-overlay {
+.project-preview-video {
   position: absolute;
   inset: 0;
-  background: var(--overlay-backdrop);
-  opacity: 0;
-  transition: opacity var(--transition-fast);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+  z-index: 1;
 }
 
-.project-media:hover .project-media-overlay,
-.project-media:focus-visible .project-media-overlay {
-  opacity: 1;
-}
-
-.project-preview-pill {
+.project-media-category,
+.project-media-featured {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
+  top: 12px;
+  z-index: 3;
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  padding: 8px 14px;
+  gap: 5px;
+  padding: 5px 11px;
   border-radius: var(--radius-full);
-  font-size: 12.5px;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
   font-weight: 600;
-  color: var(--text-heading);
-  background: var(--card);
-  border: 1px solid var(--border-strong);
-  white-space: nowrap;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.project-media-category {
+  left: 12px;
+  color: #f1f5f9;
+  background: rgba(7, 11, 20, 0.72);
+  border: 1px solid rgba(59, 130, 246, 0.38);
+}
+
+.project-media-featured {
+  right: 12px;
+  color: #070b14;
+  background: var(--grad-btn);
+  border: 1px solid rgba(34, 211, 238, 0.45);
 }
 
 .project-content {
-  padding: 22px var(--space-3) var(--space-3);
+  padding: 24px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   flex: 1;
-}
-
-.project-meta-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
 }
 
 .project-category {
@@ -161,19 +186,6 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--primary);
-}
-
-.featured-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 3px 9px;
-  border-radius: var(--radius-full);
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--primary);
-  background: var(--primary-soft);
-  border: 1px solid var(--primary-border);
 }
 
 .project-title {
@@ -190,14 +202,15 @@
 }
 
 .project-tech-list {
+  margin-top: auto;
+  padding-top: 4px;
   display: flex;
   flex-wrap: wrap;
   gap: 7px;
 }
 
 .project-actions {
-  margin-top: auto;
-  padding-top: 8px;
+  padding-top: 4px;
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -276,6 +289,7 @@
 }
 
 .project-modal-media {
+  position: relative;
   aspect-ratio: 16 / 10;
   border-radius: var(--radius-md);
   overflow: hidden;
@@ -286,7 +300,62 @@
 .project-modal-img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
+}
+
+.project-modal-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-full);
+  display: grid;
+  place-items: center;
+  background: var(--card);
+  border: 1px solid var(--border-strong);
+  color: var(--text-heading);
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    transform var(--transition-fast);
+}
+
+.project-modal-nav:hover {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.project-modal-nav:active {
+  transform: translateY(-50%) scale(0.98);
+}
+
+.project-modal-prev {
+  left: 12px;
+}
+
+.project-modal-next {
+  right: 12px;
+}
+
+.project-modal-slide-caption {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 5px 12px;
+  border-radius: var(--radius-full);
+  background: var(--overlay-backdrop);
+  border: 1px solid var(--border);
+  color: var(--text-heading);
+  font-size: 12px;
+  font-weight: 600;
+  pointer-events: none;
 }
 
 .project-modal-summary {
@@ -324,18 +393,31 @@
   gap: 10px;
 }
 
-@media (max-width: 1024px) {
+@media (max-width: 1120px) {
   .projects-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 720px) {
   .projects-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
   }
 
   .project-content {
     padding: 20px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .project-card,
+  .project-image {
+    transition: none;
+  }
+
+  .project-card:hover .project-image.is-loaded {
+    transform: none;
   }
 }
