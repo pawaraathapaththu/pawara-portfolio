@@ -22,7 +22,6 @@ function CertificateCard({ certificate, index, onPreview }) {
 
   return (
     <motion.article
-      layout
       className="glass-card cert-card"
       initial={{ opacity: 0, y: 22 }}
       whileInView={{ opacity: 1, y: 0 }}
@@ -48,6 +47,7 @@ function CertificateCard({ certificate, index, onPreview }) {
           alt={`${certificate.title} certificate preview`}
           className={`cert-thumb-img ${imageLoaded ? "is-loaded" : ""}`}
           loading="lazy"
+          decoding="async"
           onLoad={() => setImageLoaded(true)}
         />
         <div className="cert-thumb-overlay">
@@ -472,8 +472,8 @@ function Certificates() {
         </div>
 
         {filteredCertificates.length > 0 ? (
-          <motion.div layout className="certificates-grid">
-            <AnimatePresence mode="popLayout">
+          <motion.div className="certificates-grid">
+            <AnimatePresence>
               {filteredCertificates.map((cert, index) => (
                 <CertificateCard
                   key={cert.id}

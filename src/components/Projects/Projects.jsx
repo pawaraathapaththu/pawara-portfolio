@@ -4,9 +4,6 @@ import {
   motion,
   AnimatePresence,
   useReducedMotion,
-  useMotionValue,
-  useSpring,
-  useTransform,
 } from "framer-motion";
 import { FaGithub } from "react-icons/fa";
 import {
@@ -29,33 +26,6 @@ function ProjectCard({ project, index, onOpenGallery, onOpenDetails }) {
   const prefersReducedMotion = useReducedMotion();
   const [imageLoaded, setImageLoaded] = useState(false);
 
-  const mouseX = useMotionValue(0);
-  const mouseY = useMotionValue(0);
-  const smoothX = useSpring(mouseX, { stiffness: 160, damping: 20 });
-  const smoothY = useSpring(mouseY, { stiffness: 160, damping: 20 });
-
-  const tiltX = useTransform(smoothY, [-0.5, 0.5], [2, -2]);
-  const tiltY = useTransform(smoothX, [-0.5, 0.5], [-2, 2]);
-
-  const handleMouseMove = (e) => {
-    if (prefersReducedMotion) return;
-    const rect = e.currentTarget.getBoundingClientRect();
-    const xPx = e.clientX - rect.left;
-    const yPx = e.clientY - rect.top;
-    e.currentTarget.style.setProperty("--mouse-x", `${xPx}px`);
-    e.currentTarget.style.setProperty("--mouse-y", `${yPx}px`);
-
-    if (typeof window !== "undefined" && window.innerWidth >= 901) {
-      mouseX.set(xPx / rect.width - 0.5);
-      mouseY.set(yPx / rect.height - 0.5);
-    }
-  };
-
-  const handleMouseLeave = () => {
-    mouseX.set(0);
-    mouseY.set(0);
-  };
-
   const screenshotCount = project.screenshots ? project.screenshots.length : 0;
 
   return (
@@ -65,15 +35,8 @@ function ProjectCard({ project, index, onOpenGallery, onOpenDetails }) {
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.45, delay: index * 0.06, ease: [0.22, 1, 0.36, 1] }}
-      style={
-        prefersReducedMotion
-          ? undefined
-          : { rotateX: tiltX, rotateY: tiltY, transformPerspective: 900 }
-      }
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+
     >
-      <div className="project-cursor-border" aria-hidden="true" />
 
       <div
         className="project-media"

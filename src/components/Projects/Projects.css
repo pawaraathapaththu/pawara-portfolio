@@ -77,17 +77,14 @@
   height: 100%;
   object-fit: cover;
   object-position: center;
-  filter: blur(8px);
   opacity: 0.65;
   transform: scale(1.02);
   transition:
-    filter 0.45s ease,
     opacity 0.45s ease,
     transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .project-image.is-loaded {
-  filter: blur(0);
   opacity: 1;
   transform: scale(1);
 }
@@ -674,4 +671,9 @@
   .project-gallery-dialog .project-modal-title { font-size: 16px; }
   .project-gallery-dialog .project-modal-topbar { gap: 6px; padding: 8px; }
   .project-gallery-topbar-actions { gap: 4px; }
+}
+/* Section scroll performance */
+#projects .project-card {
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
