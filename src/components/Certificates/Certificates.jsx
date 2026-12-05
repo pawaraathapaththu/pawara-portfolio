@@ -344,21 +344,19 @@ function Certificates() {
 
   const filteredCertificates = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return [...certificatesData]
-      .sort((a, b) => Number(Boolean(b.featured)) - Number(Boolean(a.featured)))
-      .filter((cert) => {
-        const matchesCategory =
-          selectedCategory === "All" || cert.category === selectedCategory;
-        if (!matchesCategory) return false;
-        if (!q) return true;
-        return (
-          cert.title.toLowerCase().includes(q) ||
-          cert.issuer.toLowerCase().includes(q) ||
-          cert.category.toLowerCase().includes(q) ||
-          cert.description.toLowerCase().includes(q) ||
-          (cert.credentialId && cert.credentialId.toLowerCase().includes(q))
-        );
-      });
+    return certificatesData.filter((cert) => {
+      const matchesCategory =
+        selectedCategory === "All" || cert.category === selectedCategory;
+      if (!matchesCategory) return false;
+      if (!q) return true;
+      return (
+        cert.title.toLowerCase().includes(q) ||
+        cert.issuer.toLowerCase().includes(q) ||
+        cert.category.toLowerCase().includes(q) ||
+        cert.description.toLowerCase().includes(q) ||
+        (cert.credentialId && cert.credentialId.toLowerCase().includes(q))
+      );
+    });
   }, [selectedCategory, searchQuery]);
 
   const handleOpenPreview = useCallback(

@@ -102,11 +102,11 @@ function App() {
       if (id === "home") return 0;
 
       const navEl = document.querySelector(".navbar-outer");
-      const navHeight = navEl ? navEl.getBoundingClientRect().height : 74;
+      const navBottom = navEl ? navEl.getBoundingClientRect().bottom : 88;
       const breathingRoom = 28;
       const anchorEl = targetEl.querySelector(".section-header") || targetEl;
       const anchorTop = anchorEl.getBoundingClientRect().top + window.scrollY;
-      return Math.max(0, anchorTop - navHeight - breathingRoom);
+      return Math.max(0, anchorTop - navBottom - breathingRoom);
     };
 
     const handleAnchorClick = (e) => {
