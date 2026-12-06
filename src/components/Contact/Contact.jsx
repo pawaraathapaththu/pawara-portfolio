@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Mail, MapPin, Send, AlertCircle, Info, Copy, Check } from "lucide-react";
-import { FaGithub, FaLinkedin } from "react-icons/fa";
+import { FaGithub, FaLinkedin, FaFacebookF, FaInstagram, FaHackerrank } from "react-icons/fa";
 import { personalInfo } from "../../data/portfolioData";
 import "./Contact.css";
 
@@ -122,7 +122,7 @@ function Contact() {
       setSubmitState({
         status: "unconfigured",
         message:
-          "Direct form delivery is not configured yet. Please reach out using the social links or configure a form endpoint in src/data/portfolioData.js.",
+          "Message delivery is currently unavailable. Please reach out using the social links.",
       });
       return;
     }
@@ -169,7 +169,7 @@ function Contact() {
         >
           <span className="section-eyebrow">Contact</span>
           <h2 className="section-title section-title-decorated">
-            <span>Let&apos;s Connect</span>
+            <span>Let&apos;s build something together.</span>
             <motion.span
               className="section-title-underline"
               initial={prefersReducedMotion ? false : { scaleX: 0 }}
@@ -193,6 +193,10 @@ function Contact() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5 }}
           >
+            <div className="contact-intro">
+              <h3>Get in touch</h3>
+              <p>Feel free to reach out for collaborations and career opportunities.</p>
+            </div>
             {hasEmail && (
               <div className="glass-card contact-card">
                 <div className="contact-card-icon" aria-hidden="true">
@@ -250,13 +254,13 @@ function Contact() {
               </div>
               <div className="contact-card-content">
                 <h3 className="contact-card-title">Location</h3>
-                <p className="contact-card-text">{personalInfo.location}</p>
+                <p className="contact-card-text">Kurunegala, Sri Lanka</p>
               </div>
             </div>
 
-            {(hasGitHub || hasLinkedIn || hasEmail) && (
+            {(hasGitHub || hasLinkedIn || hasEmail || personalInfo.social.facebook?.trim() || personalInfo.social.instagram?.trim() || personalInfo.social.hackerrank?.trim()) && (
               <div className="glass-card contact-socials-card">
-                <span className="contact-socials-label">Connect Online</span>
+                <span className="contact-socials-label">Find me online</span>
                 <div className="contact-socials-row">
                   {hasGitHub && (
                     <a
@@ -265,9 +269,25 @@ function Contact() {
                       rel="noopener noreferrer"
                       className="contact-social-icon-btn"
                       aria-label="GitHub Profile"
-                      data-tooltip="GitHub"
+                      title="GitHub"
                     >
-                      <FaGithub size={20} aria-hidden="true" />
+                      <FaGithub size={20} aria-hidden="true" /><span className="contact-social-name">GitHub</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
+                    </a>
+                  )}
+
+                  {personalInfo.social.facebook?.trim() && (
+                    <a href={personalInfo.social.facebook} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-facebook" aria-label="Facebook Profile" title="Facebook">
+                      <FaFacebookF size={20} aria-hidden="true" /><span className="contact-social-name">Facebook</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
+                    </a>
+                  )}
+                  {personalInfo.social.instagram?.trim() && (
+                    <a href={personalInfo.social.instagram} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-instagram" aria-label="Instagram Profile" title="Instagram">
+                      <FaInstagram size={20} aria-hidden="true" /><span className="contact-social-name">Instagram</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
+                    </a>
+                  )}
+                  {personalInfo.social.hackerrank?.trim() && (
+                    <a href={personalInfo.social.hackerrank} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-hackerrank" aria-label="HackerRank Profile" title="HackerRank">
+                      <FaHackerrank size={20} aria-hidden="true" /><span className="contact-social-name">HackerRank</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
                     </a>
                   )}
 
@@ -278,9 +298,9 @@ function Contact() {
                       rel="noopener noreferrer"
                       className="contact-social-icon-btn"
                       aria-label="LinkedIn Profile"
-                      data-tooltip="LinkedIn"
+                      title="LinkedIn"
                     >
-                      <FaLinkedin size={20} aria-hidden="true" />
+                      <FaLinkedin size={20} aria-hidden="true" /><span className="contact-social-name">LinkedIn</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
                     </a>
                   )}
 
@@ -289,9 +309,9 @@ function Contact() {
                       href={`mailto:${personalInfo.social.email}`}
                       className="contact-social-icon-btn"
                       aria-label="Send Email"
-                      data-tooltip="Email"
+                      title="Email"
                     >
-                      <Mail size={20} aria-hidden="true" />
+                      <Mail size={20} aria-hidden="true" /><span className="contact-social-name">Email</span>
                     </a>
                   )}
                 </div>
@@ -308,7 +328,7 @@ function Contact() {
             viewport={{ once: true, amount: 0.2 }}
             transition={{ duration: 0.5, delay: 0.08 }}
           >
-            <h3 className="contact-form-heading">Send me a message</h3>
+            <div><h3 className="contact-form-heading">Send me a message</h3><p className="contact-form-intro">Let&apos;s start a conversation.</p></div>
 
             <div className="form-row">
               <div className="form-group">
