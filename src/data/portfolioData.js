@@ -24,7 +24,7 @@ export const personalInfo = {
     "React Developer",
     "Problem Solver",
   ],
-  location: "Sri Lanka",
+  location: "Kurunegala, Sri Lanka",
   showAvailabilityBadge: true,
   availability: {
     active: true,
