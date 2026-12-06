@@ -185,3 +185,46 @@
     font-size: 22px;
   }
 }
+
+/* Cinematic V4 */
+.preloader-overlay {
+  background: radial-gradient(ellipse at 50% 45%, #14243d 0%, #070b14 65%);
+  color: #f1f5f9;
+  --primary: #38bdf8;
+  --secondary: #818cf8;
+  --text-heading: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border: #26364b;
+  --grad-hero-name: linear-gradient(110deg, #f1f5f9, #38bdf8);
+  --grad-btn: linear-gradient(90deg, #3b82f6, #22d3ee, #818cf8);
+}
+.preloader-glow { filter: none; opacity: .13; }
+.preloader-center { width: min(100%, 460px); }
+.preloader-logo-stage::before {
+  content: "";
+  position: absolute;
+  inset: -9px;
+  border: 1px solid #26364b;
+  border-top-color: #38bdf8;
+  border-bottom-color: #818cf8;
+  border-radius: 50%;
+  animation: preloader-orbit-v4 4s linear infinite reverse;
+}
+@keyframes preloader-orbit-v4 { to { transform: rotate(360deg); } }
+.preloader-logo-tile {
+  background: linear-gradient(145deg, #192a43, #101827);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-color: #38516e;
+  box-shadow: 0 0 28px #38bdf825, inset 0 1px 0 #ffffff18;
+}
+.preloader-monogram { font-size: 34px; letter-spacing: -.09em; }
+.monogram-letters { color: #f1f5f9; }
+.preloader-name { margin-top: 30px; font-size: clamp(20px, 5vw, 28px); }
+.preloader-role { font-size: 10px; letter-spacing: .22em; }
+.preloader-progress-block { width: min(100%, 260px); margin-top: 30px; }
+.preloader-progress-track { width: 100%; }
+.preloader-status { display: flex; width: 100%; justify-content: space-between; align-items: center; gap: 8px; color: #94a3b8; font-size: 9px; letter-spacing: .12em; }
+@media (max-width: 480px) { .preloader-monogram { font-size: 28px; } }
+@media (prefers-reduced-motion: reduce) { .preloader-logo-stage::before { animation: none; } }
+

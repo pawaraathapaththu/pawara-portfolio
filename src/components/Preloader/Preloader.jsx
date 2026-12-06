@@ -6,7 +6,7 @@ import "./Preloader.css";
 const RING_SIZE = 132;
 const RING_RADIUS = 62;
 const RING_CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS;
-const MIN_DURATION_MS = 2200;
+const MIN_DURATION_MS = 1600;
 const SAFETY_TIMEOUT_MS = 5000;
 
 function preloadImage(src) {
@@ -137,7 +137,7 @@ function Preloader({ onComplete }) {
       exit={{
         opacity: 0,
         y: -20,
-        transition: { duration: 0.6, ease: "easeInOut" },
+        transition: { duration: 0.35, ease: "easeInOut" },
       }}
     >
       <div className="preloader-glow preloader-glow-blue" aria-hidden="true" />
@@ -157,7 +157,7 @@ function Preloader({ onComplete }) {
             className="preloader-ring-svg"
             aria-hidden="true"
             animate={{ rotate: 360 }}
-            transition={{ duration: 10, repeat: Infinity, ease: "linear" }}
+            transition={{ duration: 3, repeat: Infinity, ease: "linear" }}
           >
             <defs>
               <linearGradient id="preloaderRingGrad" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -175,16 +175,16 @@ function Preloader({ onComplete }) {
               strokeLinecap="round"
               strokeDasharray={RING_CIRCUMFERENCE}
               initial={{ strokeDashoffset: RING_CIRCUMFERENCE }}
-              animate={{ strokeDashoffset: RING_CIRCUMFERENCE * 0.15 }}
+              animate={{ strokeDashoffset: RING_CIRCUMFERENCE * 0.35 }}
               transition={{ duration: 0.8, ease: "easeOut" }}
             />
           </motion.svg>
 
           <div className="preloader-logo-tile">
             <span className="preloader-monogram" aria-hidden="true">
-              <span className="monogram-bracket">&lt;</span>
+              
               <span className="monogram-letters">{personalInfo.brandMark}</span>
-              <span className="monogram-bracket">/&gt;</span>
+              
             </span>
           </div>
         </motion.div>
@@ -200,7 +200,7 @@ function Preloader({ onComplete }) {
           animate={{ opacity: 1 }}
           transition={{ duration: 0.35, delay: 0.45 }}
         >
-          SOFTWARE ENGINEER
+          SOFTWARE ENGINEER PORTFOLIO
         </motion.p>
 
         <motion.div
@@ -221,7 +221,7 @@ function Preloader({ onComplete }) {
               style={{ transform: `scaleX(${progress / 100})` }}
             />
           </div>
-          <span className="preloader-percent">{progress}%</span>
+          <div className="preloader-status"><span>{progress === 100 ? "READY" : "INITIALIZING EXPERIENCE"}</span><span className="preloader-percent">{progress}%</span></div>
         </motion.div>
       </div>
     </motion.div>
