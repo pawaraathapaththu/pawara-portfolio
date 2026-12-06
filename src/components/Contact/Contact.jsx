@@ -1,7 +1,7 @@
 import { useState, useEffect } from "react";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { Mail, MapPin, Send, AlertCircle, Info, Copy, Check } from "lucide-react";
-import { FaGithub, FaLinkedin, FaFacebookF, FaInstagram, FaHackerrank } from "react-icons/fa";
+import { Mail, MapPin, Phone, Send, AlertCircle, Info, Copy, Check } from "lucide-react";
+import { FaFacebookF, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { personalInfo } from "../../data/portfolioData";
 import "./Contact.css";
 
@@ -65,15 +65,8 @@ function Contact() {
   const [submitState, setSubmitState] = useState({ status: "idle", message: "" });
   const [copiedToast, setCopiedToast] = useState(false);
 
-  const hasGitHub = Boolean(
-    personalInfo.social.github && personalInfo.social.github.trim() !== ""
-  );
-  const hasEmail = Boolean(
-    personalInfo.social.email && personalInfo.social.email.trim() !== ""
-  );
-  const hasLinkedIn = Boolean(
-    personalInfo.social.linkedin && personalInfo.social.linkedin.trim() !== ""
-  );
+  const contactEmail = "pawaramadushanka@gmail.com";
+  const hasEmail = Boolean(contactEmail);
 
   useEffect(() => {
     if (!copiedToast) return undefined;
@@ -84,7 +77,7 @@ function Contact() {
   const handleCopyEmail = async () => {
     if (!hasEmail) return;
     try {
-      await navigator.clipboard.writeText(personalInfo.social.email);
+      await navigator.clipboard.writeText(contactEmail);
       setCopiedToast(true);
     } catch {
       // Clipboard API unavailable
@@ -122,7 +115,7 @@ function Contact() {
       setSubmitState({
         status: "unconfigured",
         message:
-          "Message delivery is currently unavailable. Please reach out using the social links.",
+          "Message delivery is currently unavailable. Please reach out by email or WhatsApp.",
       });
       return;
     }
@@ -205,8 +198,8 @@ function Contact() {
                 <div className="contact-card-content">
                   <h3 className="contact-card-title">Email</h3>
                   <div className="contact-email-row">
-                    <a href={`mailto:${personalInfo.social.email}`} className="contact-card-link">
-                      {personalInfo.social.email}
+                    <a href={`mailto:${contactEmail}`} className="contact-card-link">
+                      {contactEmail}
                     </a>
                     <button
                       type="button"
@@ -258,65 +251,21 @@ function Contact() {
               </div>
             </div>
 
-            {(hasGitHub || hasLinkedIn || hasEmail || personalInfo.social.facebook?.trim() || personalInfo.social.instagram?.trim() || personalInfo.social.hackerrank?.trim()) && (
-              <div className="glass-card contact-socials-card">
-                <span className="contact-socials-label">Find me online</span>
-                <div className="contact-socials-row">
-                  {hasGitHub && (
-                    <a
-                      href={personalInfo.social.github}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contact-social-icon-btn"
-                      aria-label="GitHub Profile"
-                      title="GitHub"
-                    >
-                      <FaGithub size={20} aria-hidden="true" /><span className="contact-social-name">GitHub</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
-                    </a>
-                  )}
-
-                  {personalInfo.social.facebook?.trim() && (
-                    <a href={personalInfo.social.facebook} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-facebook" aria-label="Facebook Profile" title="Facebook">
-                      <FaFacebookF size={20} aria-hidden="true" /><span className="contact-social-name">Facebook</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
-                    </a>
-                  )}
-                  {personalInfo.social.instagram?.trim() && (
-                    <a href={personalInfo.social.instagram} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-instagram" aria-label="Instagram Profile" title="Instagram">
-                      <FaInstagram size={20} aria-hidden="true" /><span className="contact-social-name">Instagram</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
-                    </a>
-                  )}
-                  {personalInfo.social.hackerrank?.trim() && (
-                    <a href={personalInfo.social.hackerrank} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-hackerrank" aria-label="HackerRank Profile" title="HackerRank">
-                      <FaHackerrank size={20} aria-hidden="true" /><span className="contact-social-name">HackerRank</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
-                    </a>
-                  )}
-
-                  {hasLinkedIn && (
-                    <a
-                      href={personalInfo.social.linkedin}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="contact-social-icon-btn"
-                      aria-label="LinkedIn Profile"
-                      title="LinkedIn"
-                    >
-                      <FaLinkedin size={20} aria-hidden="true" /><span className="contact-social-name">LinkedIn</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span>
-                    </a>
-                  )}
-
-                  {hasEmail && (
-                    <a
-                      href={`mailto:${personalInfo.social.email}`}
-                      className="contact-social-icon-btn"
-                      aria-label="Send Email"
-                      title="Email"
-                    >
-                      <Mail size={20} aria-hidden="true" /><span className="contact-social-name">Email</span>
-                    </a>
-                  )}
-                </div>
+            <div className="glass-card contact-card">
+              <div className="contact-card-icon"><Phone size={20} /></div>
+              <div className="contact-card-content"><h3 className="contact-card-title">Phone Number</h3><a className="contact-card-link" href="tel:+94761235737">+94 76 123 5737</a></div>
+            </div>
+            <div className="glass-card contact-card">
+              <div className="contact-card-icon contact-whatsapp"><FaWhatsapp size={22} /></div>
+              <div className="contact-card-content"><h3 className="contact-card-title">WhatsApp</h3><a className="contact-card-link" href="https://wa.me/94761235737" target="_blank" rel="noopener noreferrer">+94 76 123 5737</a></div>
+            </div>
+            <div className="glass-card contact-socials-card">
+              <span className="contact-socials-label">Find me online</span>
+              <div className="contact-socials-row">
+                {personalInfo.social.facebook?.trim() && <a href={personalInfo.social.facebook} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-facebook"><FaFacebookF size={20} aria-hidden="true" /><span className="contact-social-name">Facebook</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span></a>}
+                {personalInfo.social.instagram?.trim() && <a href={personalInfo.social.instagram} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-instagram"><FaInstagram size={20} aria-hidden="true" /><span className="contact-social-name">Instagram</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span></a>}
               </div>
-            )}
+            </div>
           </motion.div>
 
           <motion.form

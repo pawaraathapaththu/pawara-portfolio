@@ -495,3 +495,21 @@
   #contact .contact-social-arrow { display: none; }
 }
 @media (max-width: 360px) { #contact .contact-socials-row { grid-template-columns: 1fr; } }
+/* Compact direct contact layout */
+#contact .contact-grid { align-items: stretch; }
+#contact .contact-info-column { gap: 12px; min-width: 0; }
+#contact .contact-info-column .contact-card { padding: 10px 0; margin: 0; gap: 12px; min-height: 0; }
+#contact .contact-info-column .contact-card:hover { transform: none; }
+#contact .contact-card-icon { width: 40px; height: 40px; }
+#contact .contact-whatsapp { color: #25a85a; }
+#contact .contact-socials-card { flex: none; }
+#contact .contact-form { min-width: 0; }
+#contact .contact-form > .form-group:has(textarea) { flex: 1; }
+#contact .contact-form > .form-group:has(textarea) .floating-field { flex: 1; display: flex; }
+#contact .contact-form textarea { min-height: 120px; }
+#contact .contact-card-link:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (max-width: 900px) { #contact .contact-grid { align-items: start; } }
+@media (max-width: 480px) { #contact .contact-socials-row { grid-template-columns: 1fr; } }
+#contact .copy-email-btn {
+  display: none;
+}
