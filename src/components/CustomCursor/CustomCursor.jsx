@@ -1,71 +1,161 @@
-import { useState, useEffect } from "react";
-import { motion, useMotionValue, useSpring, useReducedMotion } from "framer-motion";
+
+import { useEffect, useRef } from "react";
+import { useReducedMotion } from "framer-motion";
 import "./CustomCursor.css";
 
 function CustomCursor() {
   const prefersReducedMotion = useReducedMotion();
-  const [enabled, setEnabled] = useState(false);
-  const [hovered, setHovered] = useState(false);
-  const [visible, setVisible] = useState(false);
 
-  const cursorX = useMotionValue(-100);
-  const cursorY = useMotionValue(-100);
-  const ringX = useSpring(cursorX, { stiffness: 260, damping: 24 });
-  const ringY = useSpring(cursorY, { stiffness: 260, damping: 24 });
+  const layerRef = useRef(null);
+  const dotRef = useRef(null);
+  const ringRef = useRef(null);
 
   useEffect(() => {
-    if (prefersReducedMotion || typeof window === "undefined") return undefined;
-    const isTouch =
-      window.matchMedia("(pointer: coarse)").matches ||
-      window.innerWidth < 768;
-    if (isTouch) return undefined;
+    if (prefersReducedMotion) return;
 
-    const frame = requestAnimationFrame(() => setEnabled(true));
+    const isDesktop = window.matchMedia(
+      "(hover: hover) and (pointer: fine)"
+    ).matches;
+
+    if (!isDesktop || window.innerWidth < 768) return;
+
+    const layer = layerRef.current;
+    const dot = dotRef.current;
+    const ring = ringRef.current;
+
+    if (!layer || !dot || !ring) return;
+
+    let frameId = null;
+    let mouseX = -100;
+    let mouseY = -100;
+    let ringX = -100;
+    let ringY = -100;
+    let visible = false;
+    let hovered = false;
+
+    const renderCursor = () => {
+      frameId = null;
+
+      if (!visible) return;
+
+      ringX += (mouseX - ringX) * 0.28;
+      ringY += (mouseY - ringY) * 0.28;
+
+      dot.style.transform =
+        `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+
+      ring.style.transform =
+        `translate3d(${ringX}px, ${ringY}px, 0) scale(${hovered ? 1.55 : 1})`;
+
+      if (
+        Math.abs(mouseX - ringX) > 0.15 ||
+        Math.abs(mouseY - ringY) > 0.15
+      ) {
+        frameId = requestAnimationFrame(renderCursor);
+      }
+    };
+
+    const scheduleRender = () => {
+      if (frameId === null && visible) {
+        frameId = requestAnimationFrame(renderCursor);
+      }
+    };
 
     const handleMove = (e) => {
-      if (e.clientX <= 0 && e.clientY <= 0) return;
-      cursorX.set(e.clientX);
-      cursorY.set(e.clientY);
-      setVisible(true);
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+
+      if (!visible) {
+        visible = true;
+        ringX = mouseX;
+        ringY = mouseY;
+        layer.style.visibility = "visible";
+      }
+
+      scheduleRender();
     };
 
     const handleOver = (e) => {
+      if (!(e.target instanceof Element)) return;
+
       const target = e.target.closest(
         'a, button, [role="button"], input, textarea, select, label'
       );
-      setHovered(Boolean(target));
+
+      const nextHovered = Boolean(target);
+
+      if (nextHovered !== hovered) {
+        hovered = nextHovered;
+        ring.classList.toggle("is-hovering", hovered);
+        scheduleRender();
+      }
+    };
+
+    const hideCursor = () => {
+      visible = false;
+      layer.style.visibility = "hidden";
+
+      if (frameId !== null) {
+        cancelAnimationFrame(frameId);
+        frameId = null;
+      }
     };
 
     const handleOut = (e) => {
-      if (!e.relatedTarget) setVisible(false);
+      if (!e.relatedTarget) {
+        hideCursor();
+      }
     };
 
-    window.addEventListener("mousemove", handleMove, { passive: true });
-    document.addEventListener("mouseover", handleOver, { passive: true });
+    const handleVisibility = () => {
+      if (document.hidden) {
+        hideCursor();
+      }
+    };
+
+    window.addEventListener("mousemove", handleMove, {
+      passive: true,
+    });
+
+    document.addEventListener("mouseover", handleOver, {
+      passive: true,
+    });
+
     document.addEventListener("mouseout", handleOut);
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibility
+    );
+
+    window.addEventListener("blur", hideCursor);
 
     return () => {
-      cancelAnimationFrame(frame);
+      hideCursor();
+
       window.removeEventListener("mousemove", handleMove);
       document.removeEventListener("mouseover", handleOver);
       document.removeEventListener("mouseout", handleOut);
-    };
-  }, [prefersReducedMotion, cursorX, cursorY]);
 
-  if (!enabled || !visible) return null;
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibility
+      );
+
+      window.removeEventListener("blur", hideCursor);
+    };
+  }, [prefersReducedMotion]);
+
+  if (prefersReducedMotion) return null;
 
   return (
-    <div className="custom-cursor-layer" aria-hidden="true">
-      <motion.div
-        className="cursor-dot"
-        style={{ x: cursorX, y: cursorY }}
-      />
-      <motion.div
-        className={`cursor-ring ${hovered ? "is-hovering" : ""}`}
-        style={{ x: ringX, y: ringY }}
-        animate={{ scale: hovered ? 1.55 : 1 }}
-        transition={{ duration: 0.18 }}
-      />
+    <div
+      ref={layerRef}
+      className="custom-cursor-layer"
+      style={{ visibility: "hidden" }}
+      aria-hidden="true"
+    >
+      <div ref={dotRef} className="cursor-dot" />
+      <div ref={ringRef} className="cursor-ring" />
     </div>
   );
 }

@@ -105,13 +105,7 @@ function Navbar({ dark, onToggleTheme, activeSection, onSelectSection }) {
                   onClick={() => handleNavClick(item.id)}
                 >
                   <span className="nav-link-label">{item.label}</span>
-                  {isActive && (
-                    <motion.span
-                      layoutId="activeNavIndicator"
-                      className="nav-active-pill"
-                      transition={{ type: "spring", stiffness: 400, damping: 32 }}
-                    />
-                  )}
+                  <span className="nav-active-pill" aria-hidden="true" />
                 </a>
               );
             })}

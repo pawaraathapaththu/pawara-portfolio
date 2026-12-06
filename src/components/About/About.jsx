@@ -1,3 +1,4 @@
+import { useState, useEffect, useRef } from "react";
 import {
   motion,
   useReducedMotion,
@@ -30,6 +31,23 @@ const floatingSnippets = [
 
 function About() {
   const prefersReducedMotion = useReducedMotion();
+  const sectionRef = useRef(null);
+  const [isAboutVisible, setIsAboutVisible] = useState(false);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsAboutVisible(entry.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const mouseX = useMotionValue(0);
   const mouseY = useMotionValue(0);
@@ -55,7 +73,7 @@ function About() {
   };
 
   return (
-    <section className="section about-section" id="about">
+    <section ref={sectionRef} className="section about-section" id="about">
       <div className="container">
         <motion.div
           className="section-header about-section-header"
@@ -92,10 +110,14 @@ function About() {
             <motion.div
               className="about-illustration-wrap"
               style={prefersReducedMotion ? undefined : { x: imgX, y: imgY }}
-              animate={prefersReducedMotion ? undefined : { y: [0, -8, 0] }}
+              animate={
+                prefersReducedMotion || !isAboutVisible
+                  ? { y: 0 }
+                  : { y: [0, -8, 0] }
+              }
               transition={
-                prefersReducedMotion
-                  ? undefined
+                prefersReducedMotion || !isAboutVisible
+                  ? { duration: 0.2 }
                   : { duration: 6, repeat: Infinity, ease: "easeInOut" }
               }
             >
@@ -104,7 +126,8 @@ function About() {
                 alt="3D illustration of a software developer working on a laptop"
                 width={800}
                 height={800}
-                loading="lazy"
+                loading="eager"
+                decoding="async"
                 className="about-developer-img"
               />
             </motion.div>
@@ -122,15 +145,19 @@ function About() {
                   <motion.span
                     className="about-floating-inner"
                     animate={
-                      prefersReducedMotion
-                        ? undefined
+                      prefersReducedMotion || !isAboutVisible
+                        ? { y: 0 }
                         : { y: [0, idx % 2 === 0 ? -7 : 7, 0] }
                     }
-                    transition={{
-                      duration: item.duration,
-                      repeat: Infinity,
-                      ease: "easeInOut",
-                    }}
+                    transition={
+                      prefersReducedMotion || !isAboutVisible
+                        ? { duration: 0.2 }
+                        : {
+                            duration: item.duration,
+                            repeat: Infinity,
+                            ease: "easeInOut",
+                          }
+                    }
                   >
                     <Icon size={20} style={{ color: item.color }} />
                   </motion.span>
@@ -148,15 +175,19 @@ function About() {
                 <motion.span
                   className="about-snippet-inner"
                   animate={
-                    prefersReducedMotion
-                      ? undefined
+                    prefersReducedMotion || !isAboutVisible
+                      ? { y: 0 }
                       : { y: [0, idx % 2 === 0 ? 6 : -6, 0] }
                   }
-                  transition={{
-                    duration: snip.duration,
-                    repeat: Infinity,
-                    ease: "easeInOut",
-                  }}
+                  transition={
+                    prefersReducedMotion || !isAboutVisible
+                      ? { duration: 0.2 }
+                      : {
+                          duration: snip.duration,
+                          repeat: Infinity,
+                          ease: "easeInOut",
+                        }
+                  }
                 >
                   {snip.text}
                 </motion.span>

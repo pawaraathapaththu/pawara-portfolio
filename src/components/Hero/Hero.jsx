@@ -1,4 +1,4 @@
-import { createElement, useState, useEffect } from "react";
+import { createElement, useState, useEffect, useRef } from "react";
 import {
   motion,
   useReducedMotion,
@@ -19,14 +19,14 @@ const floatingTechIcons = [
   { id: "php", label: "PHP", Icon: FaPhp, color: "#a78bfa", armClass: "orbit-arm-4", speed: 4.9 },
 ];
 
-function useTypewriter(words) {
+function useTypewriter(words, isActive = true) {
   const prefersReducedMotion = useReducedMotion();
   const [wordIndex, setWordIndex] = useState(0);
   const [charIndex, setCharIndex] = useState(words[0].length);
   const [isDeleting, setIsDeleting] = useState(false);
 
   useEffect(() => {
-    if (prefersReducedMotion) return undefined;
+    if (prefersReducedMotion || !isActive) return undefined;
 
     const currentWord = words[wordIndex];
     let timeout;
@@ -45,7 +45,7 @@ function useTypewriter(words) {
     }
 
     return () => clearTimeout(timeout);
-  }, [words, wordIndex, charIndex, isDeleting, prefersReducedMotion]);
+  }, [words, wordIndex, charIndex, isDeleting, prefersReducedMotion, isActive]);
 
   if (prefersReducedMotion) {
     return words[0];
@@ -89,7 +89,25 @@ function MagneticButton({ children, className, ...props }) {
 
 function Hero({ isReady = true }) {
   const prefersReducedMotion = useReducedMotion();
-  const typedRole = useTypewriter(personalInfo.animatedRoles);
+  const sectionRef = useRef(null);
+  const [isHeroVisible, setIsHeroVisible] = useState(true);
+
+  useEffect(() => {
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return undefined;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setIsHeroVisible(entry.isIntersecting);
+      },
+      { threshold: 0.01 }
+    );
+
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const typedRole = useTypewriter(personalInfo.animatedRoles, isReady && isHeroVisible);
   const hasGitHub = Boolean(
     personalInfo.social.github && personalInfo.social.github.trim() !== ""
   );
@@ -125,6 +143,7 @@ function Hero({ isReady = true }) {
 
   return (
     <section
+      ref={sectionRef}
       className="hero-section"
       id="home"
       onMouseMove={handleHeroMouseMove}
@@ -306,11 +325,11 @@ function Hero({ isReady = true }) {
                       animate={
                         prefersReducedMotion
                           ? undefined
-                          : { y: [0, idx % 2 === 0 ? -5 : 5, 0] }
+                          : (isHeroVisible ? { y: [0, idx % 2 === 0 ? -5 : 5, 0] } : { y: 0 })
                       }
                       transition={{
-                        duration: item.speed,
-                        repeat: Infinity,
+                        duration: isHeroVisible ? item.speed : 0.2,
+                        repeat: isHeroVisible ? Infinity : 0,
                         ease: "easeInOut",
                       }}
                     >

@@ -88,11 +88,9 @@
   border-radius: var(--radius-full);
   display: grid;
   place-items: center;
-  background: var(--card);
+  background: color-mix(in srgb, var(--bg-soft) 94%, transparent);
   border: 1px solid var(--border-strong);
   color: var(--primary);
-  backdrop-filter: blur(var(--blur-md));
-  -webkit-backdrop-filter: blur(var(--blur-md));
   box-shadow: var(--shadow-card);
   cursor: pointer;
   transition:

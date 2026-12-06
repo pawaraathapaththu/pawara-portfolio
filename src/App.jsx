@@ -31,119 +31,241 @@ function App() {
 
   const [showPreloader, setShowPreloader] = useState(() => {
     try {
-      const reducedMotion =
-        typeof window !== "undefined" &&
-        window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      const reducedMotion = window.matchMedia(
+        "(prefers-reduced-motion: reduce)"
+      ).matches;
+
       if (reducedMotion) return false;
+
       return sessionStorage.getItem(PRELOADER_SESSION_KEY) !== "1";
     } catch {
       return true;
     }
   });
+
   const [activeSection, setActiveSection] = useState("home");
+
   const lenisRef = useRef(null);
   const programmaticTargetRef = useRef(null);
   const programmaticTimerRef = useRef(null);
+  const anchorRafRef = useRef(null);
 
   const handlePreloaderComplete = useCallback(() => {
     try {
       sessionStorage.setItem(PRELOADER_SESSION_KEY, "1");
     } catch {
-      // Ignore storage errors in restricted environments
+      // Ignore storage errors
     }
+
     setShowPreloader(false);
   }, []);
 
+  const handleToggleTheme = useCallback(() => {
+    setDark((prev) => !prev);
+  }, []);
+
+  // Theme management
   useEffect(() => {
     document.documentElement.classList.toggle("light", !dark);
     document.documentElement.classList.toggle("dark", dark);
+
     const themeMeta = document.querySelector('meta[name="theme-color"]');
+
     if (themeMeta) {
-      themeMeta.setAttribute("content", dark ? "#070b14" : "#f6f8fc");
+      themeMeta.setAttribute(
+        "content",
+        dark ? "#070b14" : "#f6f8fc"
+      );
     }
+
     try {
-      localStorage.setItem("portfolio-theme", dark ? "dark" : "light");
+      localStorage.setItem(
+        "portfolio-theme",
+        dark ? "dark" : "light"
+      );
     } catch {
-      // Ignore storage errors in restricted environments
+      // Ignore storage errors
     }
   }, [dark]);
 
-  // Lenis inertial smooth scrolling (respects prefers-reduced-motion)
+  // Lenis Snappy smooth scrolling (respects prefers-reduced-motion)
   useEffect(() => {
-    const prefersReduced =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (prefersReduced) return undefined;
+    const motionPreference = window.matchMedia(
+      "(prefers-reduced-motion: reduce)"
+    );
 
-    const lenis = new Lenis({
-      duration: 0.8,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-    });
-    lenisRef.current = lenis;
-
+    let lenis = null;
     let rafId = null;
-    const raf = (time) => {
-      lenis.raf(time);
+
+    const stopLenis = () => {
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+
+      if (lenis) {
+        lenis.destroy();
+        lenis = null;
+      }
+
+      lenisRef.current = null;
+    };
+
+    const startLenis = () => {
+      if (
+        motionPreference.matches ||
+        document.hidden ||
+        lenis
+      ) {
+        return;
+      }
+
+      lenis = new Lenis({
+        lerp: 0.18,
+        smoothWheel: true,
+        wheelMultiplier: 1.0,
+        syncTouch: false,
+      });
+
+      lenisRef.current = lenis;
+
+      const raf = (time) => {
+        if (!lenis) return;
+
+        lenis.raf(time);
+        rafId = requestAnimationFrame(raf);
+      };
+
       rafId = requestAnimationFrame(raf);
     };
-    rafId = requestAnimationFrame(raf);
+
+    const handlePreferenceChange = () => {
+      if (motionPreference.matches || document.hidden) {
+        stopLenis();
+      } else {
+        startLenis();
+      }
+    };
+
+    startLenis();
+
+    motionPreference.addEventListener(
+      "change",
+      handlePreferenceChange
+    );
+
+    document.addEventListener(
+      "visibilitychange",
+      handlePreferenceChange
+    );
 
     return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
-      lenisRef.current = null;
-      lenis.destroy();
+      stopLenis();
+
+      motionPreference.removeEventListener(
+        "change",
+        handlePreferenceChange
+      );
+
+      document.removeEventListener(
+        "visibilitychange",
+        handlePreferenceChange
+      );
     };
   }, []);
 
-  // Anchor navigation with accurate Navbar + breathing-room offset
+  // Smooth anchor navigation
   useEffect(() => {
     const getScrollTargetTop = (targetEl, id) => {
       if (id === "home") return 0;
 
       const navEl = document.querySelector(".navbar-outer");
-      const navBottom = navEl ? navEl.getBoundingClientRect().bottom : 88;
+
+      const navBottom = navEl
+        ? navEl.getBoundingClientRect().bottom
+        : 88;
+
       const breathingRoom = 28;
-      const anchorEl = targetEl.querySelector(".section-header") || targetEl;
-      const anchorTop = anchorEl.getBoundingClientRect().top + window.scrollY;
-      return Math.max(0, anchorTop - navBottom - breathingRoom);
+
+      const anchorEl =
+        targetEl.querySelector(".section-header") || targetEl;
+
+      const anchorTop =
+        anchorEl.getBoundingClientRect().top + window.scrollY;
+
+      return Math.max(
+        0,
+        anchorTop - navBottom - breathingRoom
+      );
     };
 
     const handleAnchorClick = (e) => {
+      if (
+        e.defaultPrevented ||
+        e.button !== 0 ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.shiftKey ||
+        e.altKey
+      ) {
+        return;
+      }
+
       const anchor = e.target.closest('a[href^="#"]');
+
       if (!anchor) return;
+
       const hash = anchor.getAttribute("href");
-      if (!hash || hash === "#") return;
+
+      if (!hash || hash === "#" || hash === "#main-content") {
+        return;
+      }
+
       const id = hash.slice(1);
       const targetEl = document.getElementById(id);
+
       if (!targetEl) return;
 
       e.preventDefault();
+
       setActiveSection(id);
 
       if (programmaticTimerRef.current) {
         clearTimeout(programmaticTimerRef.current);
       }
+
+      if (anchorRafRef.current !== null) {
+        cancelAnimationFrame(anchorRafRef.current);
+      }
+
       programmaticTargetRef.current = id;
+
       programmaticTimerRef.current = setTimeout(() => {
         programmaticTargetRef.current = null;
-      }, 1250);
+      }, 1400);
 
-      requestAnimationFrame(() => {
+      anchorRafRef.current = requestAnimationFrame(() => {
+        anchorRafRef.current = null;
+
         const freshTarget = document.getElementById(id);
+
         if (!freshTarget) return;
+
         const top = getScrollTargetTop(freshTarget, id);
 
         if (lenisRef.current) {
           lenisRef.current.scrollTo(top, {
             onComplete: () => {
-              programmaticTargetRef.current = null;
+              if (programmaticTargetRef.current === id) {
+                programmaticTargetRef.current = null;
+              }
             },
           });
         } else {
-          const prefersReduced =
-            typeof window !== "undefined" &&
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          const prefersReduced = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+          ).matches;
+
           window.scrollTo({
             top,
             behavior: prefersReduced ? "auto" : "smooth",
@@ -153,86 +275,188 @@ function App() {
     };
 
     document.addEventListener("click", handleAnchorClick);
+
     return () => {
-      document.removeEventListener("click", handleAnchorClick);
+      document.removeEventListener(
+        "click",
+        handleAnchorClick
+      );
+
       if (programmaticTimerRef.current) {
         clearTimeout(programmaticTimerRef.current);
+      }
+
+      if (anchorRafRef.current !== null) {
+        cancelAnimationFrame(anchorRafRef.current);
       }
     };
   }, []);
 
-  // Deterministic scroll spy synchronized with section headers and lazy-loaded heights
+  // Optimized scroll spy (cached section offsets, zero getBoundingClientRect during scroll)
   useEffect(() => {
     const sectionIds = navLinks.map((item) => item.id);
+
     let rafId = null;
+    let layoutRafId = null;
+    let sectionOffsets = [];
+    let cachedTriggerOffset = 146;
+    let cachedBottomThreshold = Infinity;
+    let lastScrollCheck = -Infinity;
+
+    const refreshSections = () => {
+      const navEl = document.querySelector(".navbar-outer");
+      const navHeight = navEl ? navEl.getBoundingClientRect().height : 74;
+      cachedTriggerOffset = navHeight + 72;
+      cachedBottomThreshold = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight - 24
+      );
+
+      const scrollY = window.scrollY;
+      sectionOffsets = sectionIds
+        .map((id) => {
+          const el = document.getElementById(id);
+          if (!el) return null;
+          const anchor =
+            id === "home" ? el : el.querySelector(".section-header") || el;
+          return {
+            id,
+            top: anchor.getBoundingClientRect().top + scrollY,
+          };
+        })
+        .filter(Boolean);
+    };
 
     const updateActiveSection = () => {
       rafId = null;
+      lastScrollCheck = performance.now();
 
       if (programmaticTargetRef.current) {
-        setActiveSection(programmaticTargetRef.current);
+        const target = programmaticTargetRef.current;
+
+        setActiveSection((prev) =>
+          prev === target ? prev : target
+        );
+
         return;
       }
 
-      const navEl = document.querySelector(".navbar-outer");
-      const navHeight = navEl ? navEl.getBoundingClientRect().height : 74;
-      const triggerOffset = navHeight + 72;
+      const scrollY = window.scrollY;
+      const atBottom = scrollY >= cachedBottomThreshold;
 
-      const atBottom =
-        window.innerHeight + window.scrollY >=
-        document.documentElement.scrollHeight - 24;
-      if (atBottom) {
-        setActiveSection(sectionIds[sectionIds.length - 1]);
-        return;
-      }
+      let currentId = sectionIds[0] || "home";
 
-      let currentId = sectionIds[0];
-      for (const id of sectionIds) {
-        const el = document.getElementById(id);
-        if (!el) continue;
-        const anchorEl = id === "home" ? el : el.querySelector(".section-header") || el;
-        if (anchorEl.getBoundingClientRect().top <= triggerOffset) {
-          currentId = id;
+      if (atBottom && sectionOffsets.length) {
+        currentId = sectionOffsets[sectionOffsets.length - 1].id;
+      } else {
+        const threshold = scrollY + cachedTriggerOffset;
+        for (const section of sectionOffsets) {
+          if (section.top <= threshold) {
+            currentId = section.id;
+          }
         }
       }
-      setActiveSection(currentId);
+
+      setActiveSection((prev) =>
+        prev === currentId ? prev : currentId
+      );
     };
 
     const handleScroll = () => {
-      if (rafId === null) {
+      if (
+        rafId === null &&
+        performance.now() - lastScrollCheck >= 32
+      ) {
         rafId = requestAnimationFrame(updateActiveSection);
       }
+    };
+
+    const handleLayoutChange = () => {
+      if (layoutRafId !== null) return;
+      layoutRafId = requestAnimationFrame(() => {
+        layoutRafId = null;
+        refreshSections();
+        updateActiveSection();
+      });
     };
 
     const handleUserScrollInput = () => {
       if (programmaticTargetRef.current) {
         programmaticTargetRef.current = null;
+
         if (programmaticTimerRef.current) {
           clearTimeout(programmaticTimerRef.current);
         }
       }
     };
 
+    const handleScrollEnd = () => {
+      if (rafId === null) {
+        rafId = requestAnimationFrame(updateActiveSection);
+      }
+    };
+
+    refreshSections();
     updateActiveSection();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    window.addEventListener("resize", handleScroll, { passive: true });
-    window.addEventListener("wheel", handleUserScrollInput, { passive: true });
-    window.addEventListener("touchstart", handleUserScrollInput, { passive: true });
+
+    window.addEventListener("scroll", handleScroll, {
+      passive: true,
+    });
+
+    window.addEventListener("scrollend", handleScrollEnd, {
+      passive: true,
+    });
+
+    window.addEventListener("resize", handleLayoutChange, {
+      passive: true,
+    });
+
+    window.addEventListener("wheel", handleUserScrollInput, {
+      passive: true,
+    });
+
+    window.addEventListener(
+      "touchstart",
+      handleUserScrollInput,
+      { passive: true }
+    );
 
     let resizeObserver = null;
+    let mutationObserver = null;
+
     const mainEl = document.getElementById("main-content");
+
     if (mainEl && typeof ResizeObserver !== "undefined") {
-      resizeObserver = new ResizeObserver(handleScroll);
+      resizeObserver = new ResizeObserver(handleLayoutChange);
       resizeObserver.observe(mainEl);
     }
 
+    if (mainEl && typeof MutationObserver !== "undefined") {
+      mutationObserver = new MutationObserver(handleLayoutChange);
+      mutationObserver.observe(mainEl, {
+        childList: true,
+      });
+    }
+
     return () => {
-      if (rafId !== null) cancelAnimationFrame(rafId);
+      if (rafId !== null) {
+        cancelAnimationFrame(rafId);
+      }
+      if (layoutRafId !== null) {
+        cancelAnimationFrame(layoutRafId);
+      }
+
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("resize", handleScroll);
+      window.removeEventListener("scrollend", handleScrollEnd);
+      window.removeEventListener("resize", handleLayoutChange);
       window.removeEventListener("wheel", handleUserScrollInput);
-      window.removeEventListener("touchstart", handleUserScrollInput);
+      window.removeEventListener(
+        "touchstart",
+        handleUserScrollInput
+      );
+
       if (resizeObserver) resizeObserver.disconnect();
+      if (mutationObserver) mutationObserver.disconnect();
     };
   }, []);
 
@@ -241,7 +465,10 @@ function App() {
       <div className={`portfolio ${dark ? "dark" : "light"}`}>
         <AnimatePresence mode="wait">
           {showPreloader && (
-            <Preloader key="preloader" onComplete={handlePreloaderComplete} />
+            <Preloader
+              key="preloader"
+              onComplete={handlePreloaderComplete}
+            />
           )}
         </AnimatePresence>
 
@@ -255,14 +482,19 @@ function App() {
 
         <Navbar
           dark={dark}
-          onToggleTheme={() => setDark((prev) => !prev)}
+          onToggleTheme={handleToggleTheme}
           activeSection={activeSection}
           onSelectSection={setActiveSection}
         />
 
         <main id="main-content">
           <Hero isReady={!showPreloader} />
-          <Suspense fallback={<div className="section" aria-hidden="true" />}>
+
+          <Suspense
+            fallback={
+              <div className="section" aria-hidden="true" />
+            }
+          >
             <About />
             <Education />
             <Skills />

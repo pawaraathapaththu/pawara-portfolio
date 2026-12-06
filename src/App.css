@@ -1,18 +1,21 @@
+
 /* ==========================================================================
-   Global Layout, Spacing Scale, Section Rhythm & Shared Primitives
-   (Colour tokens are centralized in src/styles/theme.css)
+   Global Layout, Spacing Scale & Shared Primitives
+   Optimized for smoother scrolling and rendering
    ========================================================================== */
 
 .portfolio {
-  /* Shadows, Blur & Radii */
+  /* Blur & Radii */
   --blur-md: 16px;
   --blur-lg: 22px;
+  --blur-card: 6px;
+
   --radius-sm: 10px;
-  --radius-md: 14px;
+  --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 999px;
 
-  /* 8px Spacing Scale */
+  /* Spacing Scale */
   --space-1: 8px;
   --space-2: 16px;
   --space-3: 24px;
@@ -20,14 +23,6 @@
   --space-5: 40px;
   --space-6: 48px;
   --space-12: 96px;
-
-  /* Radii & Blur */
-  --blur-md: 16px;
-  --blur-lg: 22px;
-  --radius-sm: 10px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
-  --radius-full: 999px;
 
   /* Transitions */
   --transition-fast: 0.18s cubic-bezier(0.22, 1, 0.36, 1);
@@ -37,9 +32,13 @@
   min-height: 100vh;
   background-color: var(--bg);
   color: var(--text-body);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease;
   overflow-x: clip;
 }
+
+/* Accessibility */
 
 .skip-link {
   position: absolute;
@@ -58,6 +57,8 @@
   top: var(--space-2);
 }
 
+/* Global Container */
+
 .container {
   position: relative;
   z-index: 2;
@@ -67,16 +68,17 @@
   padding: 0 var(--space-3);
 }
 
-/* ==========================================================================
-   Section Rhythm, Faint 1px Border Dividers & Ultra-Soft Accent Glows
-   ========================================================================== */
+/* Section Layout */
 
 .section {
   position: relative;
   z-index: 1;
   padding: var(--space-12) 0;
   border-top: 1px solid var(--border);
-  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+  transition:
+    background-color 0.3s ease,
+    color 0.3s ease,
+    border-color 0.3s ease;
   overflow: clip;
 }
 
@@ -107,6 +109,8 @@
 #contact {
   background-color: var(--bg);
 }
+
+/* Section Headers */
 
 .section-header {
   max-width: 680px;
@@ -156,24 +160,29 @@
   max-width: 65ch;
 }
 
+/* Optimized Glass Cards */
+
 .glass-card {
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  backdrop-filter: blur(var(--blur-md));
-  -webkit-backdrop-filter: blur(var(--blur-md));
+
   box-shadow: var(--shadow-card);
+
   transition:
     transform var(--transition-base),
     border-color var(--transition-base),
-    background-color 0.3s ease,
-    box-shadow var(--transition-base);
+    background-color 0.3s ease;
 }
 
-.glass-card:hover {
-  transform: translateY(-4px);
-  border-color: var(--border-strong);
+@media (hover: hover) and (pointer: fine) {
+  .glass-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+  }
 }
+
+/* Gradient Text Animation */
 
 .gradient-text-animated {
   background: var(--grad-hero-name);
@@ -196,6 +205,8 @@
   }
 }
 
+/* Technology Tags */
+
 .tech-tag {
   display: inline-flex;
   align-items: center;
@@ -207,13 +218,19 @@
   color: var(--text-body);
   background: var(--card);
   border: 1px solid var(--border);
-  transition: background-color var(--transition-fast), border-color var(--transition-fast), color var(--transition-fast);
+
+  transition:
+    background-color var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast);
 }
 
-.tech-tag:hover {
-  border-color: var(--border-strong);
-  background: var(--surface-subtle);
-  color: var(--text-heading);
+@media (hover: hover) and (pointer: fine) {
+  .tech-tag:hover {
+    border-color: var(--border-strong);
+    background: var(--surface-subtle);
+    color: var(--text-heading);
+  }
 }
 
 /* Shared Buttons */
@@ -230,17 +247,18 @@
   font-weight: 600;
   cursor: pointer;
   border: 1px solid transparent;
+
   transition:
     transform var(--transition-fast),
-    background-color 0.3s ease,
+    background-color var(--transition-fast),
     border-color var(--transition-fast),
-    color 0.3s ease,
-    color var(--transition-fast),
-    box-shadow var(--transition-fast);
+    color var(--transition-fast);
 }
 
-.btn:hover:not(:disabled) {
-  transform: translateY(-2px);
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+  }
 }
 
 .btn:active:not(:disabled) {
@@ -269,28 +287,67 @@
   color: var(--text-heading);
 }
 
-.btn-secondary:hover:not(:disabled) {
-  border-color: var(--primary);
-  color: var(--primary);
-}
-
 .btn-ghost {
   background: transparent;
   border-color: var(--border);
   color: var(--text-body);
 }
 
-.btn-ghost:hover:not(:disabled) {
-  border-color: var(--primary);
-  color: var(--text-heading);
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .btn-ghost:hover:not(:disabled) {
+    border-color: var(--primary);
+    color: var(--text-heading);
+  }
 }
 
+/* Mobile Performance */
+
 @media (max-width: 640px) {
+  .portfolio {
+    --blur-card: 3px;
+  }
+
   .container {
     padding: 0 20px;
   }
 
   .section {
     padding: 64px 0;
+  }
+}
+
+/* Touch Device Optimization */
+
+@media (hover: none) and (pointer: coarse) {
+  .glass-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Reduced Motion Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+  .portfolio,
+  .section,
+  .glass-card,
+  .btn,
+  .tech-tag {
+    transition: none;
+  }
+
+  .gradient-text-animated {
+    animation: none;
+  }
+
+  .glass-card:hover,
+  .btn:hover:not(:disabled),
+  .btn:active:not(:disabled) {
+    transform: none;
   }
 }

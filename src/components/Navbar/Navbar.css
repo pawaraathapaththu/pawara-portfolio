@@ -34,19 +34,17 @@
   border-radius: var(--radius-full);
   background: var(--nav-bg);
   border: 1px solid var(--border);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   box-shadow: inset 0 1px 0 0 var(--specular), var(--shadow-nav);
   transition:
-    max-width var(--transition-base),
-    padding var(--transition-base),
+    transform var(--transition-base),
     border-color var(--transition-base),
     box-shadow var(--transition-base);
 }
 
 .navbar-outer.scrolled .navbar-floating {
-  max-width: 1040px;
-  padding: 8px 12px 8px 16px;
+  transform: scale(0.985);
   border-color: var(--border-strong);
   box-shadow: inset 0 1px 0 0 var(--specular), var(--shadow-nav-scrolled);
 }
@@ -106,6 +104,17 @@
   border-radius: var(--radius-full);
   background: var(--primary-soft);
   border: 1px solid var(--primary-border);
+  opacity: 0;
+  transform: scale(0.92);
+  transition:
+    opacity var(--transition-fast),
+    transform var(--transition-fast);
+  pointer-events: none;
+}
+
+.nav-link.active .nav-active-pill {
+  opacity: 1;
+  transform: scale(1);
 }
 
 .nav-actions {

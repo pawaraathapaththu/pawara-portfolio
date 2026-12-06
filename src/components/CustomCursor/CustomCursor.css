@@ -1,3 +1,4 @@
+
 .custom-cursor-layer {
   position: fixed;
   inset: 0;
@@ -13,6 +14,8 @@
   height: 8px;
   border-radius: 50%;
   background: var(--primary);
+  will-change: transform;
+  pointer-events: none;
 }
 
 .cursor-ring {
@@ -25,7 +28,12 @@
   opacity: 0.6;
   border: 1.5px solid var(--primary-border);
   background: var(--primary-soft);
-  transition: border-color 0.2s ease, background-color 0.2s ease;
+  will-change: transform;
+  pointer-events: none;
+
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
 }
 
 .cursor-ring.is-hovering {
@@ -33,7 +41,12 @@
   background: var(--primary-soft);
 }
 
-@media (pointer: coarse), (max-width: 767px) {
+/* Disable custom cursor on touch devices */
+
+@media (hover: none),
+       (pointer: coarse),
+       (max-width: 767px),
+       (prefers-reduced-motion: reduce) {
   .custom-cursor-layer {
     display: none;
   }
