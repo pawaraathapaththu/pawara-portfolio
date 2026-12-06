@@ -3,17 +3,27 @@
   z-index: 1;
   background-color: var(--bg-soft);
   border-top: 1px solid var(--border);
-  padding: 44px 0 30px;
-  transition: background-color 0.3s ease, border-color 0.3s ease;
+  padding: 36px 0 24px;
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease;
 }
 
-.footer-inner {
+/* Footer Main Layout */
+
+.footer .footer-inner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 24px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .footer-tagline {
@@ -22,9 +32,12 @@
   margin-top: 8px;
 }
 
+/* Footer Navigation */
+
 .footer-nav {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 18px;
 }
 
@@ -39,41 +52,95 @@
   color: var(--primary);
 }
 
+/* Footer Bottom */
+
+.footer .footer-bottom {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+/* Social Media Icons */
+
 .footer-socials {
   display: flex;
-  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
 }
 
 .footer-social-btn {
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  border-radius: var(--radius-sm);
-  background: var(--card);
-  border: 1px solid var(--border);
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: color-mix(
+    in srgb,
+    var(--text-body) 8%,
+    var(--bg-soft)
+  );
+  border: 1px solid var(--border-strong);
   color: var(--text-body);
   transition:
     color var(--transition-fast),
+    background-color var(--transition-fast),
     border-color var(--transition-fast),
     transform var(--transition-fast);
 }
 
-.footer-social-btn:hover {
+.footer-facebook {
+  color: #1877f2;
+}
+
+.footer-github {
+  color: var(--text-heading);
+}
+
+.footer-instagram {
+  color: #e1306c;
+}
+
+.footer-hackerrank {
+  color: #2ec866;
+}
+
+.footer-linkedin {
+  color: #0a66c2;
+}
+
+.footer-email {
   color: var(--primary);
-  border-color: var(--primary);
-  transform: translateY(-2px);
+}
+
+.footer-social-btn:hover {
+  border-color: currentColor;
+  background: color-mix(
+    in srgb,
+    currentColor 12%,
+    var(--bg-soft)
+  );
+  transform: translateY(-3px);
 }
 
 .footer-social-btn:active {
-  transform: scale(0.97);
+  transform: scale(0.96);
 }
 
-.footer-bottom {
-  padding-top: 18px;
-  border-top: 1px solid var(--border);
-  font-size: 13px;
+/* Copyright */
+
+.footer-copyright {
+  max-width: none;
+  font-size: 12.5px;
+  line-height: 1.7;
   color: var(--muted);
+  text-align: center;
 }
 
 /* Floating Back-to-Top Button */
@@ -88,7 +155,11 @@
   border-radius: var(--radius-full);
   display: grid;
   place-items: center;
-  background: color-mix(in srgb, var(--bg-soft) 94%, transparent);
+  background: color-mix(
+    in srgb,
+    var(--bg-soft) 94%,
+    transparent
+  );
   border: 1px solid var(--border-strong);
   color: var(--primary);
   box-shadow: var(--shadow-card);
@@ -111,9 +182,79 @@
   transform: scale(0.97);
 }
 
+/* Tablet Responsive */
+
+@media (max-width: 1024px) {
+  .footer .footer-inner {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+
+  .footer-brand {
+    align-items: center;
+    text-align: center;
+  }
+
+  .footer-nav {
+    justify-content: center;
+  }
+}
+
+/* Mobile Responsive */
+
 @media (max-width: 640px) {
+  .footer {
+    padding: 28px 0 20px;
+  }
+
+  .footer .footer-inner {
+    gap: 18px;
+    margin-bottom: 20px;
+  }
+
+  .footer-tagline {
+    font-size: 12px;
+    text-align: center;
+  }
+
+  .footer-nav {
+    gap: 10px 16px;
+    justify-content: center;
+  }
+
+  .footer-nav-link {
+    font-size: 12px;
+  }
+
+  .footer .footer-bottom {
+    padding-top: 20px;
+    gap: 14px;
+  }
+
+  .footer-socials {
+    gap: 12px;
+  }
+
+  .footer-social-btn {
+    width: 38px;
+    height: 38px;
+  }
+
+  .footer-copyright {
+    font-size: 11.5px;
+    padding: 0 12px;
+  }
+
   .floating-back-to-top {
     right: 16px;
     bottom: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer-social-btn:hover {
+    transform: none;
   }
 }

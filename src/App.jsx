@@ -6,6 +6,7 @@ import BackgroundEffects from "./components/BackgroundEffects/BackgroundEffects"
 import CustomCursor from "./components/CustomCursor/CustomCursor";
 import Navbar from "./components/Navbar/Navbar";
 import Hero from "./components/Hero/Hero";
+import Footer from "./components/Footer/Footer";
 import { navLinks } from "./data/portfolioData";
 import "./App.css";
 
@@ -15,7 +16,6 @@ const Skills = lazy(() => import("./components/Skills/Skills"));
 const Projects = lazy(() => import("./components/Projects/Projects"));
 const Certificates = lazy(() => import("./components/Certificates/Certificates"));
 const Contact = lazy(() => import("./components/Contact/Contact"));
-const Footer = lazy(() => import("./components/Footer/Footer"));
 
 const PRELOADER_SESSION_KEY = "portfolio-preloader-seen";
 
@@ -88,7 +88,8 @@ function App() {
     }
   }, [dark]);
 
-  // Lenis Snappy smooth scrolling (respects prefers-reduced-motion)
+  // Lenis Snappy smooth scrolling
+  // Respects prefers-reduced-motion
   useEffect(() => {
     const motionPreference = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -292,7 +293,8 @@ function App() {
     };
   }, []);
 
-  // Optimized scroll spy (cached section offsets, zero getBoundingClientRect during scroll)
+  // Optimized scroll spy
+  // Cached section offsets
   useEffect(() => {
     const sectionIds = navLinks.map((item) => item.id);
 
@@ -305,20 +307,33 @@ function App() {
 
     const refreshSections = () => {
       const navEl = document.querySelector(".navbar-outer");
-      const navHeight = navEl ? navEl.getBoundingClientRect().height : 74;
+
+      const navHeight = navEl
+        ? navEl.getBoundingClientRect().height
+        : 74;
+
       cachedTriggerOffset = navHeight + 72;
+
       cachedBottomThreshold = Math.max(
         0,
-        document.documentElement.scrollHeight - window.innerHeight - 24
+        document.documentElement.scrollHeight -
+          window.innerHeight -
+          24
       );
 
       const scrollY = window.scrollY;
+
       sectionOffsets = sectionIds
         .map((id) => {
           const el = document.getElementById(id);
+
           if (!el) return null;
+
           const anchor =
-            id === "home" ? el : el.querySelector(".section-header") || el;
+            id === "home"
+              ? el
+              : el.querySelector(".section-header") || el;
+
           return {
             id,
             top: anchor.getBoundingClientRect().top + scrollY,
@@ -350,6 +365,7 @@ function App() {
         currentId = sectionOffsets[sectionOffsets.length - 1].id;
       } else {
         const threshold = scrollY + cachedTriggerOffset;
+
         for (const section of sectionOffsets) {
           if (section.top <= threshold) {
             currentId = section.id;
@@ -373,6 +389,7 @@ function App() {
 
     const handleLayoutChange = () => {
       if (layoutRafId !== null) return;
+
       layoutRafId = requestAnimationFrame(() => {
         layoutRafId = null;
         refreshSections();
@@ -433,6 +450,7 @@ function App() {
 
     if (mainEl && typeof MutationObserver !== "undefined") {
       mutationObserver = new MutationObserver(handleLayoutChange);
+
       mutationObserver.observe(mainEl, {
         childList: true,
       });
@@ -442,14 +460,28 @@ function App() {
       if (rafId !== null) {
         cancelAnimationFrame(rafId);
       }
+
       if (layoutRafId !== null) {
         cancelAnimationFrame(layoutRafId);
       }
 
       window.removeEventListener("scroll", handleScroll);
-      window.removeEventListener("scrollend", handleScrollEnd);
-      window.removeEventListener("resize", handleLayoutChange);
-      window.removeEventListener("wheel", handleUserScrollInput);
+
+      window.removeEventListener(
+        "scrollend",
+        handleScrollEnd
+      );
+
+      window.removeEventListener(
+        "resize",
+        handleLayoutChange
+      );
+
+      window.removeEventListener(
+        "wheel",
+        handleUserScrollInput
+      );
+
       window.removeEventListener(
         "touchstart",
         handleUserScrollInput
@@ -504,9 +536,7 @@ function App() {
           </Suspense>
         </main>
 
-        <Suspense fallback={null}>
-          <Footer />
-        </Suspense>
+        <Footer />
       </div>
     </MotionConfig>
   );
