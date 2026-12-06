@@ -444,3 +444,22 @@
     animation: none !important;
   }
 }
+
+/* Hero social brand accents */
+.hero-socials { gap: 12px; }
+.hero-socials .hero-social-icon { width: 44px; height: 44px; }
+.hero-social-facebook { --social-brand: #1877f2; }
+.hero-social-instagram { --social-brand: #e1306c; }
+.hero-social-hackerrank { --social-brand: #2ec866; }
+.hero-socials .hero-social-icon[class*="hero-social-"]:is(.hero-social-facebook, .hero-social-instagram, .hero-social-hackerrank) { color: var(--social-brand); }
+@media (hover: hover) {
+  .hero-socials :is(.hero-social-facebook, .hero-social-instagram, .hero-social-hackerrank):hover {
+    border-color: var(--social-brand);
+    background: color-mix(in srgb, var(--social-brand) 12%, var(--card));
+    box-shadow: 0 0 16px color-mix(in srgb, var(--social-brand) 24%, transparent);
+  }
+}
+.hero-socials .hero-social-icon:focus-visible { outline: 2px solid var(--primary); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-socials .hero-social-icon { transition: none; transform: none; }
+}

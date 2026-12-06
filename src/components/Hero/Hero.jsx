@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { createElement, useState, useEffect } from "react";
 import {
   motion,
   useReducedMotion,
@@ -7,7 +7,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { ArrowRight, Download, Mail, MapPin, GraduationCap } from "lucide-react";
-import { FaGithub, FaLinkedin, FaReact, FaNodeJs, FaPhp, FaDatabase } from "react-icons/fa";
+import { FaGithub, FaFacebookF, FaInstagram, FaHackerrank, FaLinkedin, FaReact, FaNodeJs, FaPhp, FaDatabase } from "react-icons/fa";
 import { personalInfo } from "../../data/portfolioData";
 import HeroParticles from "./HeroParticles";
 import "./Hero.css";
@@ -203,7 +203,7 @@ function Hero({ isReady = true }) {
             </a>
           </div>
 
-          {(hasGitHub || hasLinkedIn || hasEmail) && (
+          {(hasGitHub || hasLinkedIn || hasEmail || personalInfo.social.facebook || personalInfo.social.instagram || personalInfo.social.hackerrank) && (
             <div className="hero-socials" aria-label="Social links">
               {hasGitHub && (
                 <a
@@ -217,6 +217,18 @@ function Hero({ isReady = true }) {
                   <FaGithub size={19} aria-hidden="true" />
                 </a>
               )}
+
+              {[
+                { key: "facebook", label: "Facebook", Icon: FaFacebookF },
+                { key: "instagram", label: "Instagram", Icon: FaInstagram },
+                { key: "hackerrank", label: "HackerRank", Icon: FaHackerrank },
+              ].map(({ key, label, Icon }) => personalInfo.social[key]?.trim() && (
+                <a key={key} href={personalInfo.social[key]} target="_blank"
+                  rel="noopener noreferrer" className={`hero-social-icon hero-social-${key}`}
+                  aria-label={label} title={label}>
+                  {createElement(Icon, { size: 19, 'aria-hidden': true })}
+                </a>
+              ))}
 
               {hasLinkedIn && (
                 <a

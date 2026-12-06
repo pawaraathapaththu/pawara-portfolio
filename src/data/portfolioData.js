@@ -38,6 +38,9 @@ export const personalInfo = {
   cvFileName: `${DISPLAY_FIRST_NAME}_${DISPLAY_LAST_NAME}_CV.pdf`,
   social: {
     github: "https://github.com/pawaraathapaththu",
+    facebook: "https://www.facebook.com/share/19sK5cDu4A/?mibextid=wwXIfr",
+    instagram: "https://www.instagram.com/pawaramadushanka/",
+    hackerrank: "https://www.hackerrank.com/profile/pawaramadushank1",
     // Add your LinkedIn profile URL below; the LinkedIn button hides automatically when empty
     linkedin: "",
     // Add your email address below (e.g., "pawara@example.com")
@@ -89,18 +92,33 @@ export const educationData = [
   {
     id: "uom-bit",
     institution: "University of Moratuwa",
+    category: "Higher Education",
     degree: "Bachelor of Information Technology (BIT)",
-    period: "2023 – Present",
-    status: "BIT, University of Moratuwa",
+    period: "2023 - Present",
+    status: "Undergraduate",
     location: "Sri Lanka",
-    description:
-      "Comprehensive degree program focused on software engineering, web technologies, database management systems, data structures, and system design.",
-    focusAreas: [
-      "Full-Stack Web Development",
-      "Database Design & SQL",
-      "Software Engineering Principles",
-      "RESTful API Architecture",
-    ],
+    description: "Comprehensive degree program focused on software engineering, web technologies, database management systems, data structures, and system design.",
+    focusAreas: ["Full-Stack Web Development", "Database Design & SQL", "Software Engineering Principles", "RESTful API Architecture"],
+  },
+  {
+    id: "uom-fullstack",
+    institution: "University of Moratuwa",
+    category: "Open Learning Platform",
+    degree: "Full Stack Developer Program",
+    period: "Six-Course Career Path",
+    status: "Completed",
+    location: "Sri Lanka",
+    description: "Completed a six-course career path in full-stack software development, covering Python programming, web development, and professional software development practices.",
+    focusAreas: ["Python Programming", "Web Development", "Full-Stack Development", "Professional Practice"],
+  },
+  {
+    id: "advanced-level",
+    institution: "School Education",
+    category: "Secondary Education",
+    degree: "G.C.E. Advanced Level",
+    period: "2021",
+    status: "Completed",
+    location: "Sri Lanka",
   },
 ];
 
