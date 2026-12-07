@@ -1,7 +1,13 @@
 import { StrictMode, createElement } from "react";
 import { createRoot } from "react-dom/client";
+
 import "./styles/theme.css";
 import "./index.css";
+
+import "./pages/Admin/Admin.css";
+import "./pages/Admin/AdminDashboard.css";
+import "./pages/Admin/ProjectManager.css";
+import "./pages/Admin/CertificateManager.css";
 
 const isAdmin =
   window.location.pathname.replace(/\/+$/, "") === "/admin";
