@@ -81,3 +81,7 @@ npm run build
 
 - Update personal info, social links, skills, education, and projects in [`src/data/portfolioData.js`](src/data/portfolioData.js).
 - Add or update certificates in [`src/data/certificatesData.js`](src/data/certificatesData.js) with preview images in `public/certificates/previews/` and PDFs in `public/certificates/pdfs/`.
+
+## Project Screenshot
+
+![Portfolio Home](screenshots/portfolio-Home.png)
