@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 
 import { supabase } from "../../lib/supabase";
+import { importCertificatePdf } from "../../lib/certificateImport";
 import "./ProjectManager.css";
 import "./CertificateManager.css";
 
@@ -40,6 +41,9 @@ export default function CertificateManager({
   onRefresh,
 }) {
   const [search, setSearch] = useState("");
+  const [smartFiles, setSmartFiles] = useState(null);
+  const [smartMessage, setSmartMessage] = useState("");
+  const [smartPreview, setSmartPreview] = useState("");
   const [form, setForm] = useState(emptyForm);
   const [editing, setEditing] = useState(null);
   const [showForm, setShowForm] = useState(false);
@@ -61,6 +65,10 @@ export default function CertificateManager({
   };
 
   const openAdd = () => {
+    setSmartFiles(null);
+    setSmartMessage("");
+    setSmartPreview("");
+
     setEditing(null);
 
     setForm({
@@ -78,6 +86,10 @@ export default function CertificateManager({
   };
 
   const openEdit = (item) => {
+    setSmartFiles(null);
+    setSmartMessage("");
+    setSmartPreview("");
+
     setEditing(item.id);
 
     setForm({
@@ -99,6 +111,116 @@ export default function CertificateManager({
     setError("");
     setMessage("");
     setShowForm(true);
+  };
+
+  const handleSmartImport = async (event) => {
+    const file = event.target.files?.[0];
+
+    if (!file || busy) return;
+
+    setBusy(true);
+    setError("");
+    setSmartMessage("");
+
+    try {
+      const result = await importCertificatePdf(file);
+
+      const duplicate = findDuplicateCertificate(
+        result,
+        certificates
+      );
+
+      if (duplicate) {
+        setSmartFiles(null);
+        setSmartPreview("");
+        setSmartMessage("");
+
+        setError(
+          'Duplicate certificate detected: "' +
+          duplicate.title +
+          '". Please edit the existing certificate instead.'
+        );
+
+        return;
+      }
+
+      const preview = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+
+        reader.onload = () => resolve(reader.result);
+
+        reader.onerror = () =>
+          reject(new Error("Unable to load preview."));
+
+        reader.readAsDataURL(result.previewFile);
+      });
+
+      setSmartFiles({
+        pdf: new File(
+          [file],
+          file.name,
+          { type: "application/pdf" }
+        ),
+        image: result.previewFile,
+      });
+
+      setSmartPreview(preview);
+
+      setForm((prev) => ({
+        ...prev,
+        title: result.title || "",
+        issuer: result.issuer || "",
+        description: result.description || "",
+        category: result.category || "",
+        issue_date: result.issue_date || "",
+        credential_id: result.credential_id || "",
+        verification_url: result.verification_url || "",
+        pdf_file_name: file.name,
+        image_url: "",
+        pdf_url: "",
+        published: false,
+      }));
+
+      setSmartMessage(
+        result.hasExtractedText
+          ? "PDF imported. Review the details before saving."
+          : "Preview generated. Please enter certificate details manually."
+      );
+    } catch (err) {
+      setError(
+        err.message || "Unable to import PDF."
+      );
+    } finally {
+      setBusy(false);
+      event.target.value = "";
+    }
+  };
+
+  const uploadSmartAsset = async (file, extension) => {
+    if (file.size > 10 * 1024 * 1024) {
+      throw new Error("Maximum file size is 10 MB.");
+    }
+
+    const path =
+      `certificates/${crypto.randomUUID()}.${extension}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from("portfolio-assets")
+      .upload(path, file, {
+        contentType: file.type,
+        upsert: false,
+      });
+
+    if (uploadError) throw uploadError;
+
+    const { data } = supabase.storage
+      .from("portfolio-assets")
+      .getPublicUrl(path);
+
+    return {
+      path,
+      url: data.publicUrl,
+    };
   };
 
   const uploadFile = async (event, type) => {
@@ -153,12 +275,21 @@ export default function CertificateManager({
         .getPublicUrl(path);
 
       if (type === "pdf") {
+        setSmartFiles((prev) =>
+          prev ? { ...prev, pdf: null } : null
+        );
         setForm((prev) => ({
           ...prev,
           pdf_url: data.publicUrl,
           pdf_file_name: file.name,
         }));
       } else {
+        setSmartFiles((prev) =>
+          prev ? { ...prev, image: null } : null
+        );
+
+        setSmartPreview("");
+
         updateField("image_url", data.publicUrl);
       }
     } catch (err) {
@@ -189,6 +320,88 @@ export default function CertificateManager({
     }
   };
 
+  const normalizeCertificateText = (value) =>
+    String(value || "")
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+
+  const normalizeVerificationUrl = (value) => {
+    if (!value) return "";
+
+    try {
+      const url = new URL(value.trim());
+
+      return (
+        url.hostname.toLowerCase().replace(/^www\./, "") +
+        url.pathname.replace(/\/+$/, "")
+      );
+    } catch {
+      return "";
+    }
+  };
+
+  const findDuplicateCertificate = (candidate, records) => {
+    const title = normalizeCertificateText(candidate.title);
+    const issuer = normalizeCertificateText(candidate.issuer);
+    const credentialId = normalizeCertificateText(
+      candidate.credential_id
+    );
+
+    const verificationUrl = normalizeVerificationUrl(
+      candidate.verification_url
+    );
+
+    return records.find((item) => {
+      if (item.id === editing) return false;
+
+      const sameIssuer =
+        issuer === normalizeCertificateText(item.issuer);
+
+      const sameTitle =
+        title === normalizeCertificateText(item.title);
+
+      const existingId = normalizeCertificateText(
+        item.credential_id
+      );
+
+      const existingUrl = normalizeVerificationUrl(
+        item.verification_url
+      );
+
+      if (
+        sameIssuer &&
+        credentialId &&
+        existingId &&
+        credentialId === existingId
+      ) {
+        return true;
+      }
+
+      if (
+        verificationUrl &&
+        existingUrl &&
+        verificationUrl === existingUrl &&
+        /\/certificates\/[^/]+$/i.test(verificationUrl)
+      ) {
+        return true;
+      }
+
+      if (
+        sameIssuer &&
+        sameTitle &&
+        candidate.issue_date &&
+        item.issue_date &&
+        candidate.issue_date === item.issue_date
+      ) {
+        return true;
+      }
+
+      return false;
+    });
+  };
+
   const handleSave = async (event) => {
     event.preventDefault();
 
@@ -211,7 +424,60 @@ export default function CertificateManager({
     setBusy(true);
     setError("");
 
+    const uploadedPaths = [];
+    let recordSaved = false;
+    let recordWriteStarted = false;
+
     try {
+      const {
+        data: existingCertificates,
+        error: duplicateCheckError,
+      } = await supabase
+        .from("certificates")
+        .select(
+          "id,title,issuer,credential_id,verification_url,issue_date"
+        );
+
+      if (duplicateCheckError) {
+        throw duplicateCheckError;
+      }
+
+      const duplicate = findDuplicateCertificate(
+        form,
+        existingCertificates || []
+      );
+
+      if (duplicate) {
+        throw new Error(
+          'Duplicate certificate detected: "' +
+          duplicate.title +
+          '". Please edit the existing certificate instead.'
+        );
+      }
+
+      let pdfUrl = form.pdf_url.trim();
+      let imageUrl = form.image_url.trim();
+
+      if (smartFiles?.pdf && !pdfUrl) {
+        const uploaded = await uploadSmartAsset(
+          smartFiles.pdf,
+          "pdf"
+        );
+
+        uploadedPaths.push(uploaded.path);
+        pdfUrl = uploaded.url;
+      }
+
+      if (smartFiles?.image && !imageUrl) {
+        const uploaded = await uploadSmartAsset(
+          smartFiles.image,
+          "png"
+        );
+
+        uploadedPaths.push(uploaded.path);
+        imageUrl = uploaded.url;
+      }
+
       const payload = {
         title: form.title.trim(),
         issuer: form.issuer.trim(),
@@ -221,8 +487,8 @@ export default function CertificateManager({
         credential_id: form.credential_id.trim() || null,
         verification_url:
           form.verification_url.trim() || null,
-        image_url: form.image_url.trim() || null,
-        pdf_url: form.pdf_url.trim() || null,
+        image_url: imageUrl || null,
+        pdf_url: pdfUrl || null,
         pdf_file_name: form.pdf_file_name.trim() || null,
         featured: form.featured,
         published: form.published,
@@ -230,6 +496,7 @@ export default function CertificateManager({
       };
 
       let result;
+      recordWriteStarted = true;
 
       if (editing) {
         result = await supabase
@@ -257,6 +524,12 @@ export default function CertificateManager({
 
       if (result.error) throw result.error;
 
+      recordSaved = true;
+
+      setSmartFiles(null);
+      setSmartPreview("");
+      setSmartMessage("");
+
       setMessage(
         editing
           ? "Certificate updated successfully."
@@ -267,7 +540,38 @@ export default function CertificateManager({
       setEditing(null);
       onRefresh();
     } catch (err) {
-      setError(err.message || "Unable to save certificate.");
+      let errorMessage =
+        err.message || "Unable to save certificate.";
+
+      if (
+        !recordSaved &&
+        !recordWriteStarted &&
+        uploadedPaths.length
+      ) {
+        try {
+          const { error: cleanupError } =
+            await supabase.storage
+              .from("portfolio-assets")
+              .remove(uploadedPaths);
+
+          if (cleanupError) {
+            errorMessage +=
+              " Some uploaded files may require manual cleanup.";
+          }
+        } catch {
+          errorMessage +=
+            " Some uploaded files may require manual cleanup.";
+        }
+      } else if (
+        !recordSaved &&
+        recordWriteStarted &&
+        uploadedPaths.length
+      ) {
+        errorMessage +=
+          " Check the certificate list and storage before retrying.";
+      }
+
+      setError(errorMessage);
     } finally {
       setBusy(false);
     }
@@ -536,6 +840,64 @@ export default function CertificateManager({
                 </div>
               )}
 
+              {!editing && (
+                <div className="pm-github-import">
+                  <div className="pm-github-heading">
+                    <FileText size={24} />
+
+                    <div>
+                      <h3>Smart Certificate Upload</h3>
+
+                      <p>
+                        Automatically extract certificate details
+                        and generate a preview from your PDF.
+                      </p>
+                    </div>
+                  </div>
+
+                  <label className="pm-upload">
+                    <Upload size={20} />
+
+                    {busy
+                      ? "Please wait..."
+                      : "Choose PDF Certificate"}
+
+                    <input
+                      type="file"
+                      accept="application/pdf,.pdf"
+                      disabled={busy}
+                      onChange={handleSmartImport}
+                    />
+                  </label>
+
+                  {smartMessage && (
+                    <div
+                      className="pm-github-success"
+                      role="status"
+                    >
+                      {smartMessage}
+                    </div>
+                  )}
+
+                  {smartFiles?.pdf && (
+                    <div className="cm-pdf-preview">
+                      <FileText size={23} />
+
+                      <span>
+                        {smartFiles.pdf.name}
+                        {" - Ready to save"}
+                      </span>
+                    </div>
+                  )}
+
+                  <small>
+                    Maximum 10 MB. Review all extracted details.
+                    Saved files will be publicly accessible,
+                    even when the certificate is a draft.
+                  </small>
+                </div>
+              )}
+
               <label>
                 Certificate Title *
                 <input
@@ -629,10 +991,10 @@ export default function CertificateManager({
                 />
               </label>
 
-              {form.image_url && (
+              {(form.image_url || smartPreview) && (
                 <img
                   className="cm-preview"
-                  src={form.image_url}
+                  src={form.image_url || smartPreview}
                   alt="Certificate preview"
                 />
               )}
