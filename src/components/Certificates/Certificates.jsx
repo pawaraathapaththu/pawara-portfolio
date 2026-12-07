@@ -14,7 +14,7 @@ import {
   ChevronRight,
   Sparkles,
 } from "lucide-react";
-import { certificatesData, certificateCategories } from "../../data/certificatesData";
+import { useCertificates } from "../../lib/usePortfolioData";
 import "./Certificates.css";
 
 function CertificateCard({ certificate, index, onPreview }) {
@@ -338,6 +338,23 @@ function CertificateModal({
 }
 
 function Certificates() {
+  const {
+    data: certificatesData,
+    loading,
+    error,
+  } = useCertificates();
+
+  const certificateCategories = useMemo(
+    () => [
+      "All",
+      ...new Set(
+        certificatesData.map(
+          (certificate) => certificate.category
+        )
+      ),
+    ],
+    [certificatesData]
+  );
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [searchQuery, setSearchQuery] = useState("");
   const [activeIndex, setActiveIndex] = useState(null);
@@ -357,7 +374,7 @@ function Certificates() {
         (cert.credentialId && cert.credentialId.toLowerCase().includes(q))
       );
     });
-  }, [selectedCategory, searchQuery]);
+  }, [selectedCategory, searchQuery, certificatesData]);
 
   const handleOpenPreview = useCallback(
     (cert) => {
@@ -471,7 +488,20 @@ function Certificates() {
           </div>
         </div>
 
-        {filteredCertificates.length > 0 ? (
+        {loading ? (
+          <div className="glass-card cert-empty-state">
+            <p role="status">
+              Loading certificates...
+            </p>
+          </div>
+        ) : error ? (
+          <div className="glass-card cert-empty-state">
+            <p role="alert">
+              Unable to load certificates.
+              Please refresh the page.
+            </p>
+          </div>
+        ) : filteredCertificates.length > 0 ? (
           <motion.div className="certificates-grid">
             <AnimatePresence>
               {filteredCertificates.map((cert, index) => (

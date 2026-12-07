@@ -19,7 +19,7 @@ import {
   Minimize2,
   Play,
 } from "lucide-react";
-import { projectsData } from "../../data/projectsData";
+import { useProjects } from "../../lib/usePortfolioData";
 import "./Projects.css";
 
 function ProjectCard({ project, index, onOpenGallery, onOpenDetails }) {
@@ -628,6 +628,11 @@ function ProjectModal({ project, onClose, onOpenGallery }) {
 }
 
 function Projects() {
+  const {
+    data: projectsData,
+    loading,
+    error,
+  } = useProjects();
   const [galleryProject, setGalleryProject] = useState(null);
   const [detailsProject, setDetailsProject] = useState(null);
 
@@ -658,6 +663,22 @@ function Projects() {
             applications, and database-driven desktop systems.
           </p>
         </motion.div>
+
+        {loading && (
+          <p role="status">
+            Loading projects...
+          </p>
+        )}
+
+        {error && (
+          <p role="alert">
+            Unable to load projects. Please refresh the page.
+          </p>
+        )}
+
+        {!loading && !error && projectsData.length === 0 && (
+          <p>No published projects yet.</p>
+        )}
 
         <div className="projects-grid">
           {projectsData.map((project, index) => (
