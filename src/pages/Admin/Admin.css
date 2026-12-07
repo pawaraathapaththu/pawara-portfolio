@@ -1,0 +1,137 @@
+.admin-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  color: #f1f5f9;
+  background:
+    radial-gradient(
+      ellipse at 50% 0%,
+      #142747,
+      transparent 65%
+    ),
+    #070b14;
+}
+
+.admin-card {
+  width: 100%;
+  max-width: 420px;
+  padding: 36px;
+  background: #0f172a;
+  border: 1px solid #25334b;
+  border-radius: 24px;
+  box-shadow: 0 24px 70px #0005;
+}
+
+.admin-logo {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 24px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+  color: white;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.admin-card h1 {
+  font-size: 28px;
+  text-align: center;
+  color: #f1f5f9;
+  margin-bottom: 8px;
+}
+
+.admin-card p {
+  text-align: center;
+  font-size: 14px;
+  color: #94a3b8;
+  margin-bottom: 24px;
+  overflow-wrap: anywhere;
+}
+
+.admin-card form {
+  display: flex;
+  flex-direction: column;
+}
+
+.admin-card label {
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 8px;
+  color: #cbd5e1;
+}
+
+.admin-card input {
+  width: 100%;
+  padding: 13px 15px;
+  margin-bottom: 20px;
+  background: #070b14;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  color: #f1f5f9;
+  font-size: 14px;
+}
+
+.admin-card input:focus {
+  outline: 2px solid #3b82f6;
+  border-color: #3b82f6;
+}
+
+.admin-card button {
+  width: 100%;
+  padding: 13px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #2563eb, #0891b2);
+  color: white;
+  font-weight: 600;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.admin-card button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.admin-card a {
+  display: block;
+  margin-top: 24px;
+  text-align: center;
+  color: #94a3b8;
+  font-size: 14px;
+}
+
+.admin-card a:hover {
+  color: #38bdf8;
+}
+
+.admin-error,
+.admin-success {
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  margin-bottom: 18px;
+}
+
+.admin-error {
+  background: #ef444419;
+  color: #fca5a5;
+  border: 1px solid #ef444440;
+}
+
+.admin-success {
+  background: #22c55e19;
+  color: #86efac;
+  border: 1px solid #22c55e40;
+  text-align: center;
+}
+
+@media (max-width: 480px) {
+  .admin-card {
+    padding: 26px;
+  }
+}
