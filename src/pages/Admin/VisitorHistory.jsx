@@ -8,10 +8,16 @@ import {
   MapPin,
   Clock,
   RefreshCw,
+  ChevronLeft,
+  ChevronRight,
 } from "lucide-react";
 
 import { supabase } from "../../lib/supabase";
 import "./VisitorHistory.css";
+
+const PAGE_SIZE = 20;
+const REFRESH_INTERVAL = 30000;
+const NEW_VISIT_DURATION = 10 * 60 * 1000;
 
 const sriLankaRegions = {
   "1": "Western Province",
@@ -84,20 +90,70 @@ function formatDate(value) {
   });
 }
 
-export default function VisitorHistory({ refreshKey = 0 }) {
+function relativeTime(value, now) {
+  const seconds = Math.max(
+    0,
+    Math.floor((now - new Date(value).getTime()) / 1000)
+  );
+
+  if (seconds < 60) return "Just now";
+
+  const minutes = Math.floor(seconds / 60);
+
+  if (minutes < 60) {
+    return `${minutes} minute${minutes === 1 ? "" : "s"} ago`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) {
+    return `${hours} hour${hours === 1 ? "" : "s"} ago`;
+  }
+
+  const days = Math.floor(hours / 24);
+
+  return `${days} day${days === 1 ? "" : "s"} ago`;
+}
+
+function isNewVisit(value, now) {
+  const age = now - new Date(value).getTime();
+
+  return age >= 0 && age < NEW_VISIT_DURATION;
+}
+
+export default function VisitorHistory({
+  refreshKey = 0,
+}) {
   const [visitors, setVisitors] = useState([]);
   const [total, setTotal] = useState(0);
   const [today, setToday] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
   const [reload, setReload] = useState(0);
+  const [page, setPage] = useState(1);
+  const [now, setNow] = useState(Date.now);
+  const [lastUpdated, setLastUpdated] = useState(null);
+
+  const totalPages = Math.max(
+    1,
+    Math.ceil(total / PAGE_SIZE)
+  );
 
   useEffect(() => {
     let active = true;
+    let inFlight = false;
 
-    async function loadVisitors() {
-      setLoading(true);
-      setError("");
+    async function loadVisitors(initial = false) {
+      if (!active || inFlight) return;
+
+      inFlight = true;
+
+      if (initial) {
+        setLoading(true);
+      } else {
+        setRefreshing(true);
+      }
 
       try {
         const date = new Date(
@@ -110,6 +166,9 @@ export default function VisitorHistory({ refreshKey = 0 }) {
           `${date}T00:00:00+05:30`
         ).toISOString();
 
+        const from = (page - 1) * PAGE_SIZE;
+        const to = from + PAGE_SIZE - 1;
+
         const [history, totalResult, todayResult] =
           await Promise.all([
             supabase
@@ -118,7 +177,10 @@ export default function VisitorHistory({ refreshKey = 0 }) {
               .order("visited_at", {
                 ascending: false,
               })
-              .limit(100),
+              .order("id", {
+                ascending: false,
+              })
+              .range(from, to),
 
             supabase
               .from("visitor_history")
@@ -141,9 +203,22 @@ export default function VisitorHistory({ refreshKey = 0 }) {
         if (todayResult.error) throw todayResult.error;
 
         if (active) {
+          const count = totalResult.count || 0;
+          const maxPage = Math.max(
+            1,
+            Math.ceil(count / PAGE_SIZE)
+          );
+
           setVisitors(history.data || []);
-          setTotal(totalResult.count || 0);
+          setTotal(count);
           setToday(todayResult.count || 0);
+          setError("");
+          setNow(Date.now());
+          setLastUpdated(Date.now());
+
+          if (page > maxPage) {
+            setPage(maxPage);
+          }
         }
       } catch (err) {
         if (active) {
@@ -152,33 +227,105 @@ export default function VisitorHistory({ refreshKey = 0 }) {
           );
         }
       } finally {
-        if (active) setLoading(false);
+        inFlight = false;
+
+        if (active) {
+          setLoading(false);
+          setRefreshing(false);
+        }
       }
     }
 
-    loadVisitors();
+    loadVisitors(true);
+
+    const refreshTimer = window.setInterval(() => {
+      if (!document.hidden && page === 1) {
+        loadVisitors();
+      }
+    }, REFRESH_INTERVAL);
+
+    const clockTimer = window.setInterval(() => {
+      if (!document.hidden) {
+        setNow(Date.now());
+      }
+    }, 15000);
+
+    function handleVisibility() {
+      if (!document.hidden) {
+        setNow(Date.now());
+
+        if (page === 1) {
+          loadVisitors();
+        }
+      }
+    }
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibility
+    );
 
     return () => {
       active = false;
+
+      window.clearInterval(refreshTimer);
+      window.clearInterval(clockTimer);
+
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibility
+      );
     };
-  }, [reload, refreshKey]);
+  }, [reload, refreshKey, page]);
 
   return (
     <section className="vh-page">
       <div className="vh-heading">
         <div>
-          <h1>Visitor History</h1>
+          <div className="vh-title-row">
+            <h1>Visitor History</h1>
+
+            <span
+              className={`vh-live ${
+                error || page !== 1 ? "vh-paused" : ""
+              }`}
+            >
+              <span className="vh-live-dot" />
+
+              {error
+                ? "Offline"
+                : page !== 1
+                ? "Paused"
+                : "Live"}
+            </span>
+          </div>
+
           <p>Monitor recent visits to your portfolio.</p>
         </div>
 
-        <button
-          className="vh-refresh"
-          disabled={loading}
-          onClick={() => setReload((prev) => prev + 1)}
-        >
-          <RefreshCw size={17} />
-          Refresh
-        </button>
+        <div className="vh-heading-actions">
+          {lastUpdated && (
+            <span className="vh-last-updated">
+              Updated {relativeTime(lastUpdated, now)}
+            </span>
+          )}
+
+          <button
+            type="button"
+            className="vh-refresh"
+            disabled={loading || refreshing}
+            onClick={() => setReload((prev) => prev + 1)}
+          >
+            <RefreshCw
+              size={17}
+              className={
+                loading || refreshing ? "vh-spin" : ""
+              }
+            />
+
+            {refreshing ? "Updating..." : "Refresh"}
+          </button>
+        </div>
       </div>
 
       <div className="vh-stats">
@@ -188,7 +335,9 @@ export default function VisitorHistory({ refreshKey = 0 }) {
           </div>
 
           <strong>
-            {loading ? "..." : error ? "-" : total}
+            {loading && !lastUpdated
+              ? "..."
+              : total.toLocaleString()}
           </strong>
 
           <p>Total Recorded Visits</p>
@@ -200,7 +349,9 @@ export default function VisitorHistory({ refreshKey = 0 }) {
           </div>
 
           <strong>
-            {loading ? "..." : error ? "-" : today}
+            {loading && !lastUpdated
+              ? "..."
+              : today.toLocaleString()}
           </strong>
 
           <p>Today's Visits</p>
@@ -209,7 +360,15 @@ export default function VisitorHistory({ refreshKey = 0 }) {
 
       <div className="ad-section-title">
         <h2>Recent Visitors</h2>
-        <span>Latest 100 visits</span>
+
+        <span>
+          {total > 0
+            ? `${(page - 1) * PAGE_SIZE + 1}-${Math.min(
+                page * PAGE_SIZE,
+                total
+              )} of ${total}`
+            : "No visits"}
+        </span>
       </div>
 
       {error && (
@@ -222,81 +381,149 @@ export default function VisitorHistory({ refreshKey = 0 }) {
         <div className="ad-loading">
           Loading visitor history...
         </div>
-      ) : !error && visitors.length === 0 ? (
+      ) : visitors.length === 0 && !error ? (
         <div className="vh-empty">
           <Eye size={35} />
+
           <h3>No visits recorded yet</h3>
+
           <p>New portfolio visits will appear here.</p>
         </div>
-      ) : !error ? (
+      ) : (
         <div className="vh-list">
-          {visitors.map((visitor) => (
-            <article
-              className="vh-visitor"
-              key={visitor.id}
-            >
-              <div className="vh-device-icon">
-                {visitor.device_type === "Mobile" ? (
-                  <Smartphone size={24} />
-                ) : visitor.device_type === "Tablet" ? (
-                  <Tablet size={24} />
-                ) : (
-                  <Monitor size={24} />
-                )}
-              </div>
+          {visitors.map((visitor) => {
+            const recent = isNewVisit(
+              visitor.visited_at,
+              now
+            );
 
-              <div className="vh-device">
-                <h3>{deviceName(visitor)}</h3>
-
-                <p>
-                  {visitor.operating_system || "Unknown OS"}
-                  {" \u00B7 "}
-                  {visitor.browser || "Unknown browser"}
-                </p>
-
-                <span className="vh-type">
-                  {deviceTypeName(visitor.device_type)}
-                </span>
-              </div>
-
-              <div className="vh-location">
-                <MapPin size={17} />
-
-                <div>
-                  <strong>
-                    {[
-                      visitor.city,
-                      countryName(visitor.country),
-                    ]
-                      .filter(Boolean)
-                      .join(", ")}
-                  </strong>
-
-                  <small>
-                    {regionName(
-                      visitor.country,
-                      visitor.region
-                    )}
-                  </small>
+            return (
+              <article
+                className={`vh-visitor ${
+                  recent ? "vh-visitor-new" : ""
+                }`}
+                key={visitor.id}
+              >
+                <div className="vh-device-icon">
+                  {visitor.device_type === "Mobile" ? (
+                    <Smartphone size={24} />
+                  ) : visitor.device_type === "Tablet" ? (
+                    <Tablet size={24} />
+                  ) : (
+                    <Monitor size={24} />
+                  )}
                 </div>
-              </div>
 
-              <div className="vh-time">
-                <Clock size={16} />
+                <div className="vh-device">
+                  <div className="vh-device-title">
+                    <h3>{deviceName(visitor)}</h3>
 
-                <span>
-                  {formatDate(visitor.visited_at)}
-                </span>
-              </div>
-            </article>
-          ))}
+                    {recent && (
+                      <span className="vh-new-badge">
+                        NEW
+                      </span>
+                    )}
+                  </div>
+
+                  <p>
+                    {visitor.operating_system ||
+                      "Unknown OS"}
+
+                    {" \u00B7 "}
+
+                    {visitor.browser ||
+                      "Unknown browser"}
+                  </p>
+
+                  <span className="vh-type">
+                    {deviceTypeName(visitor.device_type)}
+                  </span>
+                </div>
+
+                <div className="vh-location">
+                  <MapPin size={17} />
+
+                  <div>
+                    <strong>
+                      {[
+                        visitor.city,
+                        countryName(visitor.country),
+                      ]
+                        .filter(Boolean)
+                        .join(", ")}
+                    </strong>
+
+                    <small>
+                      {regionName(
+                        visitor.country,
+                        visitor.region
+                      )}
+                    </small>
+                  </div>
+                </div>
+
+                <div className="vh-time">
+                  <Clock size={16} />
+
+                  <div>
+                    <strong>
+                      {relativeTime(
+                        visitor.visited_at,
+                        now
+                      )}
+                    </strong>
+
+                    <small>
+                      {formatDate(visitor.visited_at)}
+                    </small>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
-      ) : null}
+      )}
+
+      {totalPages > 1 && (
+        <div className="vh-pagination">
+          <span>
+            Page {page} of {totalPages}
+          </span>
+
+          <div className="vh-pagination-actions">
+            <button
+              type="button"
+              disabled={page === 1 || loading}
+              onClick={() =>
+                setPage((prev) => Math.max(1, prev - 1))
+              }
+            >
+              <ChevronLeft size={17} />
+              Previous
+            </button>
+
+            <button
+              type="button"
+              disabled={page >= totalPages || loading}
+              onClick={() =>
+                setPage((prev) =>
+                  Math.min(totalPages, prev + 1)
+                )
+              }
+            >
+              Next
+              <ChevronRight size={17} />
+            </button>
+          </div>
+        </div>
+      )}
 
       <p className="vh-note">
-        Locations are approximate. Device details depend
-        on browser support. Times are shown in Sri Lanka
-        time. Recorded visits are not unique people.
+        Auto-refresh runs every 30 seconds on the first
+        page while this tab is visible. Locations are
+        approximate. Device details depend on browser
+        support. Times are shown in Sri Lanka time.
+        Recorded visits are not unique people.
       </p>
     </section>
   );
