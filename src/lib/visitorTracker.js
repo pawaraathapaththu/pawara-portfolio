@@ -1,5 +1,16 @@
 let trackingStarted = false;
 
+function isAnalyticsDisabled() {
+  try {
+    return (
+      localStorage.getItem("portfolio_analytics_consent") ===
+      "declined"
+    );
+  } catch {
+    return true;
+  }
+}
+
 function detectDevice() {
   const ua = navigator.userAgent;
 
@@ -58,6 +69,7 @@ export async function trackVisitor() {
   }
 
   if (
+    isAnalyticsDisabled() ||
     navigator.doNotTrack === "1" ||
     navigator.globalPrivacyControl === true
   ) {

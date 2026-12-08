@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import { trackVisitor } from "../../lib/visitorTracker";
 import "./PrivacyConsent.css";
@@ -17,21 +17,19 @@ export default function PrivacyConsent() {
   const [consent, setConsent] = useState(getConsent);
   const [visible, setVisible] = useState(false);
 
-  useEffect(() => {
-    if (consent === "allowed") {
-      trackVisitor();
-    }
-  }, [consent]);
-
   function saveChoice(choice) {
     try {
       localStorage.setItem(STORAGE_KEY, choice);
     } catch {
-      // Keep the preference for this page.
+      // Storage may be unavailable.
     }
 
     setConsent(choice);
     setVisible(false);
+
+    if (choice === "allowed") {
+      trackVisitor();
+    }
   }
 
   return (
@@ -42,8 +40,7 @@ export default function PrivacyConsent() {
         onClick={() => setVisible((prev) => !prev)}
         aria-expanded={visible}
       >
-        <ShieldCheck size={14} />
-        Privacy Settings
+        Privacy Policy
       </button>
 
       {visible && (
@@ -56,38 +53,34 @@ export default function PrivacyConsent() {
               <ShieldCheck size={22} />
             </div>
 
-            <h3 id="privacy-title">
-              Privacy Settings
-            </h3>
+            <h3 id="privacy-title">Privacy Policy</h3>
           </div>
 
           <p>
-            This portfolio uses optional analytics to
-            record visit times, device details, browser,
-            operating system and approximate location.
+            This portfolio uses visitor analytics to
+            understand website activity, including visit
+            times, device type, browser, operating system
+            and approximate location.
           </p>
 
           <p>
-            Location is estimated from your network
-            connection. No names, GPS coordinates or raw
-            IP addresses are stored in our visitor history.
-            Records are accessible to the administrator.
+            Location is estimated from your network.
+            Names, GPS coordinates and raw IP addresses
+            are not stored in the visitor history.
           </p>
 
           <p>
-            You can change your preference at any time.
-            Declining stops future analytics but does not
-            delete previously recorded visits.
+            Visitor records are accessible to the
+            administrator. You can opt out of future
+            tracking using the controls below.
           </p>
 
           <p>
-            Current preference:{" "}
+            Analytics preference:{" "}
             <strong>
-              {consent === "allowed"
-                ? "Allowed"
-                : consent === "declined"
-                ? "Declined"
-                : "Not selected"}
+              {consent === "declined"
+                ? "Disabled"
+                : "Enabled"}
             </strong>
           </p>
 
@@ -96,14 +89,14 @@ export default function PrivacyConsent() {
               type="button"
               onClick={() => saveChoice("declined")}
             >
-              Decline
+              Disable Analytics
             </button>
 
             <button
               type="button"
               onClick={() => saveChoice("allowed")}
             >
-              Allow Analytics
+              Enable Analytics
             </button>
           </div>
         </aside>
