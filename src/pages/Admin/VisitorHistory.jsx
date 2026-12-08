@@ -13,6 +13,18 @@ import {
 import { supabase } from "../../lib/supabase";
 import "./VisitorHistory.css";
 
+const sriLankaRegions = {
+  "1": "Western Province",
+  "2": "Central Province",
+  "3": "Southern Province",
+  "4": "Northern Province",
+  "5": "Eastern Province",
+  "6": "North Western Province",
+  "7": "North Central Province",
+  "8": "Uva Province",
+  "9": "Sabaragamuwa Province",
+};
+
 function countryName(code) {
   if (!code) return "Unknown";
 
@@ -23,6 +35,27 @@ function countryName(code) {
   } catch {
     return code;
   }
+}
+
+function regionName(country, region) {
+  if (!region) return "Region unavailable";
+
+  const code = String(region)
+    .trim()
+    .toUpperCase()
+    .replace(/^LK-/, "");
+
+  if (country === "LK") {
+    return sriLankaRegions[code] || region;
+  }
+
+  return `Region: ${region}`;
+}
+
+function deviceTypeName(type) {
+  if (type === "Desktop") return "Computer";
+
+  return type || "Unknown";
 }
 
 function deviceName(visitor) {
@@ -37,13 +70,10 @@ function deviceName(visitor) {
       : `${brand} ${model}`;
   }
 
-  return (
-    model ||
-    brand ||
-    `${visitor.operating_system || "Unknown"} ${
-      visitor.device_type || "Device"
-    }`
-  );
+  const os = visitor.operating_system || "Unknown";
+  const type = deviceTypeName(visitor.device_type);
+
+  return model || brand || `${os} ${type}`;
 }
 
 function formatDate(value) {
@@ -156,7 +186,11 @@ export default function VisitorHistory({ refreshKey = 0 }) {
           <div className="ad-stat-icon blue">
             <Eye size={23} />
           </div>
-          <strong>{loading ? "..." : error ? "—" : total}</strong>
+
+          <strong>
+            {loading ? "..." : error ? "-" : total}
+          </strong>
+
           <p>Total Recorded Visits</p>
         </div>
 
@@ -164,7 +198,11 @@ export default function VisitorHistory({ refreshKey = 0 }) {
           <div className="ad-stat-icon green">
             <Users size={23} />
           </div>
-          <strong>{loading ? "..." : error ? "—" : today}</strong>
+
+          <strong>
+            {loading ? "..." : error ? "-" : today}
+          </strong>
+
           <p>Today's Visits</p>
         </div>
       </div>
@@ -212,12 +250,12 @@ export default function VisitorHistory({ refreshKey = 0 }) {
 
                 <p>
                   {visitor.operating_system || "Unknown OS"}
-                  {" · "}
+                  {" \u00B7 "}
                   {visitor.browser || "Unknown browser"}
                 </p>
 
                 <span className="vh-type">
-                  {visitor.device_type}
+                  {deviceTypeName(visitor.device_type)}
                 </span>
               </div>
 
@@ -235,15 +273,17 @@ export default function VisitorHistory({ refreshKey = 0 }) {
                   </strong>
 
                   <small>
-                    {visitor.region
-                      ? `Region: ${visitor.region}`
-                      : "Region unavailable"}
+                    {regionName(
+                      visitor.country,
+                      visitor.region
+                    )}
                   </small>
                 </div>
               </div>
 
               <div className="vh-time">
                 <Clock size={16} />
+
                 <span>
                   {formatDate(visitor.visited_at)}
                 </span>
