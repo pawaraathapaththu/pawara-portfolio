@@ -9,11 +9,13 @@ import {
   ExternalLink,
   RefreshCw,
   Database,
+  Users,
 } from "lucide-react";
 
 import { supabase } from "../../lib/supabase";
 import ProjectManager from "./ProjectManager";
 import CertificateManager from "./CertificateManager";
+import VisitorHistory from "./VisitorHistory";
 import "./AdminDashboard.css";
 
 export default function AdminDashboard({
@@ -90,6 +92,13 @@ export default function AdminDashboard({
   const featuredCount = allItems.filter(
     (item) => item.featured
   ).length;
+
+  const pageTitles = {
+    dashboard: "Dashboard",
+    projects: "Projects",
+    certificates: "Certificates",
+    visitors: "Visitors",
+  };
 
   const renderItems = (items, type) => (
     <div className="ad-items">
@@ -200,6 +209,16 @@ export default function AdminDashboard({
             Certificates
             <span>{certificates.length}</span>
           </button>
+
+          <button
+            className={
+              activeTab === "visitors" ? "active" : ""
+            }
+            onClick={() => setActiveTab("visitors")}
+          >
+            <Users size={19} />
+            Visitors
+          </button>
         </nav>
 
         <div className="ad-sidebar-bottom">
@@ -225,14 +244,7 @@ export default function AdminDashboard({
       <main className="ad-main">
         <header className="ad-header">
           <div>
-            <h2>
-              {activeTab === "dashboard"
-                ? "Dashboard"
-                : activeTab === "projects"
-                ? "Projects"
-                : "Certificates"}
-            </h2>
-
+            <h2>{pageTitles[activeTab]}</h2>
             <small>Portfolio Management</small>
           </div>
 
@@ -259,13 +271,15 @@ export default function AdminDashboard({
         </header>
 
         <div className="ad-content">
-          {error && (
+          {error && activeTab !== "visitors" && (
             <div className="ad-error" role="alert">
               {error}
             </div>
           )}
 
-          {loading ? (
+          {activeTab === "visitors" ? (
+            <VisitorHistory refreshKey={refreshKey} />
+          ) : loading ? (
             <div className="ad-loading">
               Loading portfolio data...
             </div>

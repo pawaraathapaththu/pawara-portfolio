@@ -9,6 +9,7 @@ import {
   FaLinkedin,
 } from "react-icons/fa";
 import BrandLogo from "../BrandLogo/BrandLogo";
+import PrivacyConsent from "../Privacy/PrivacyConsent";
 import { navLinks, personalInfo } from "../../data/portfolioData";
 import "./Footer.css";
 
@@ -174,6 +175,8 @@ function Footer() {
             &copy; {currentYear} {personalInfo.fullName}.
             Crafted with React &amp; Framer Motion.
           </p>
+
+          <PrivacyConsent />
         </div>
       </footer>
 
