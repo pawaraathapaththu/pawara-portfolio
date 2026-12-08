@@ -3,8 +3,17 @@ import process from "node:process";
 
 function cleanText(value, maxLength = 100) {
   if (typeof value !== "string") return null;
-
   return value.trim().slice(0, maxLength) || null;
+}
+
+function decodeLocation(value) {
+  if (typeof value !== "string") return null;
+
+  try {
+    return cleanText(decodeURIComponent(value));
+  } catch {
+    return cleanText(value);
+  }
 }
 
 export default async function handler(req, res) {
@@ -88,6 +97,14 @@ export default async function handler(req, res) {
         ? countryHeader
         : null;
 
+    const city = decodeLocation(
+      req.headers["x-vercel-ip-city"]
+    );
+
+    const region = decodeLocation(
+      req.headers["x-vercel-ip-country-region"]
+    );
+
     const supabaseUrl = process.env.SUPABASE_URL;
     const supabaseKey = process.env.SUPABASE_SECRET_KEY;
 
@@ -117,8 +134,8 @@ export default async function handler(req, res) {
         p_operating_system: cleanText(body.operating_system),
         p_browser: cleanText(body.browser),
         p_country: country,
-        p_city: null,
-        p_region: null,
+        p_city: city,
+        p_region: region,
       }
     );
 
