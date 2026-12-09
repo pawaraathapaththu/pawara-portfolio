@@ -9,6 +9,7 @@ import "./pages/Admin/AdminDashboard.css";
 import "./pages/Admin/ProjectManager.css";
 import "./pages/Admin/CertificateManager.css";
 import "./pages/Admin/VisitorHistory.css";
+import "./pages/Admin/AppearanceManager.css";
 
 const isAdmin =
   window.location.pathname.replace(/\/+$/, "") === "/admin";
