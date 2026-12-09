@@ -1,4 +1,3 @@
-
 import { useEffect, useRef } from "react";
 import { useReducedMotion } from "framer-motion";
 
@@ -24,6 +23,46 @@ function HeroParticles() {
     let height = 0;
     let isVisible = true;
     let particles = [];
+
+    // Dynamic particle colour
+    let particleRGB = "56, 189, 248";
+
+    const root = document.documentElement;
+
+    const updateParticleColour = () => {
+      particleRGB = "56, 189, 248";
+
+      if (!root.classList.contains("dark")) return;
+
+      const styles = getComputedStyle(root);
+
+      const primary = styles
+        .getPropertyValue("--appearance-primary")
+        .trim()
+        .toLowerCase();
+
+      // Preserve the original Electric Ocean particle colour
+      if (!primary || primary === "#3b82f6") return;
+
+      if (!/^#[0-9a-f]{6}$/i.test(primary)) return;
+
+      const red = parseInt(primary.slice(1, 3), 16);
+      const green = parseInt(primary.slice(3, 5), 16);
+      const blue = parseInt(primary.slice(5, 7), 16);
+
+      particleRGB = `${red}, ${green}, ${blue}`;
+    };
+
+    updateParticleColour();
+
+    const colourObserver = new MutationObserver(
+      updateParticleColour
+    );
+
+    colourObserver.observe(root, {
+      attributes: true,
+      attributeFilter: ["class", "style"],
+    });
 
     const FPS = 30;
     const FRAME_INTERVAL = 1000 / FPS;
@@ -95,7 +134,7 @@ function HeroParticles() {
 
       ctx.clearRect(0, 0, width, height);
 
-      ctx.fillStyle = "rgba(56, 189, 248, 0.42)";
+      ctx.fillStyle = `rgba(${particleRGB}, 0.42)`;
       ctx.lineWidth = 1;
 
       // Update particle positions
@@ -148,7 +187,7 @@ function HeroParticles() {
             ctx.lineTo(q.x, q.y);
 
             ctx.strokeStyle =
-              `rgba(56, 189, 248, ${alpha.toFixed(3)})`;
+              `rgba(${particleRGB}, ${alpha.toFixed(3)})`;
 
             ctx.stroke();
           }
@@ -223,6 +262,8 @@ function HeroParticles() {
 
     return () => {
       stopAnimation();
+
+      colourObserver.disconnect();
 
       if (observer) observer.disconnect();
 

@@ -100,4 +100,58 @@ html.light,
   --shadow-card: 0 10px 30px -10px rgba(15, 23, 42, 0.08);
   --shadow-nav: 0 10px 30px -12px rgba(15, 23, 42, 0.08);
   --shadow-nav-scrolled: 0 14px 34px -10px rgba(15, 23, 42, 0.12);
+}/* =========================================
+   Dynamic Portfolio Appearance
+   ========================================= */
+
+html.dark {
+  --bg: var(--appearance-bg, #070b14);
+
+  --primary: var(--appearance-primary, #3b82f6);
+  --secondary: var(--appearance-secondary, #22d3ee);
+  --accent: var(--appearance-accent, #8b5cf6);
+
+  --bg-soft: color-mix(
+    in srgb, var(--bg) 94%, var(--primary) 6%
+  );
+
+  --primary-soft: color-mix(
+    in srgb, var(--primary) 14%, transparent
+  );
+
+  --primary-border: color-mix(
+    in srgb, var(--primary) 35%, transparent
+  );
+
+  --secondary-soft: color-mix(
+    in srgb, var(--secondary) 12%, transparent
+  );
+
+  --nav-bg: color-mix(
+    in srgb, var(--bg) 80%, transparent
+  );
+
+  --input-bg: color-mix(
+    in srgb, var(--bg-soft) 72%, transparent
+  );
+
+  --media-bg: var(--bg-soft);
+
+  --overlay-backdrop: color-mix(
+    in srgb, var(--bg) 78%, transparent
+  );
+
+  --selection-bg: color-mix(
+    in srgb, var(--primary) 30%, transparent
+  );
+
+  --vignette: color-mix(
+    in srgb, var(--bg) 30%, transparent
+  );
+}/* Preserve original Electric Ocean background shades */
+
+html.dark[style*="--appearance-bg: #070b14"][style*="--appearance-primary: #3b82f6"] {
+  --bg-soft: #0b1224;
+  --input-bg: rgba(11, 18, 36, 0.72);
+  --media-bg: #0b1224;
 }

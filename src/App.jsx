@@ -8,6 +8,7 @@ import Navbar from "./components/Navbar/Navbar";
 import Hero from "./components/Hero/Hero";
 import Footer from "./components/Footer/Footer";
 import { navLinks } from "./data/portfolioData";
+import { getAppearance, DEFAULT_THEME } from "./lib/appearance";
 import "./App.css";
 
 const About = lazy(() => import("./components/About/About"));
@@ -45,10 +46,64 @@ function App() {
 
   const [activeSection, setActiveSection] = useState("home");
 
+  // Dynamic appearance settings
+  const [appearance, setAppearance] = useState(DEFAULT_THEME);
+
   const lenisRef = useRef(null);
   const programmaticTargetRef = useRef(null);
   const programmaticTimerRef = useRef(null);
   const anchorRafRef = useRef(null);
+
+  // Load published appearance settings from Supabase
+  useEffect(() => {
+    let active = true;
+
+    getAppearance()
+      .then((settings) => {
+        if (active) {
+          setAppearance(settings);
+        }
+      })
+      .catch(() => {
+        // Keep default colours if the database is unavailable.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Apply dynamic colour variables
+  useEffect(() => {
+    const root = document.documentElement;
+
+    root.style.setProperty(
+      "--appearance-bg",
+      appearance.background
+    );
+
+    root.style.setProperty(
+      "--appearance-primary",
+      appearance.primary_color
+    );
+
+    root.style.setProperty(
+      "--appearance-secondary",
+      appearance.secondary_color
+    );
+
+    root.style.setProperty(
+      "--appearance-accent",
+      appearance.accent_color
+    );
+
+    return () => {
+      root.style.removeProperty("--appearance-bg");
+      root.style.removeProperty("--appearance-primary");
+      root.style.removeProperty("--appearance-secondary");
+      root.style.removeProperty("--appearance-accent");
+    };
+  }, [appearance]);
 
   const handlePreloaderComplete = useCallback(() => {
     try {
@@ -74,7 +129,7 @@ function App() {
     if (themeMeta) {
       themeMeta.setAttribute(
         "content",
-        dark ? "#070b14" : "#f6f8fc"
+        dark ? appearance.background : "#f6f8fc"
       );
     }
 
@@ -86,7 +141,7 @@ function App() {
     } catch {
       // Ignore storage errors
     }
-  }, [dark]);
+  }, [dark, appearance.background]);
 
   // Lenis Snappy smooth scrolling
   // Respects prefers-reduced-motion

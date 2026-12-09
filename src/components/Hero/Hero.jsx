@@ -295,7 +295,7 @@ function Hero({ isReady = true }) {
               <div className="profile-ring" aria-hidden="true" />
               <div className="profile-image-container">
                 <img
-                  src={personalInfo.profileImage}
+                  src="/profile-transparent.png"
                   alt={personalInfo.fullName}
                   width={460}
                   height={460}

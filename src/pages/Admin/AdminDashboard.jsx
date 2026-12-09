@@ -10,12 +10,14 @@ import {
   RefreshCw,
   Database,
   Users,
+  Palette,
 } from "lucide-react";
 
 import { supabase } from "../../lib/supabase";
 import ProjectManager from "./ProjectManager";
 import CertificateManager from "./CertificateManager";
 import VisitorHistory from "./VisitorHistory";
+import AppearanceManager from "./AppearanceManager";
 import "./AdminDashboard.css";
 
 export default function AdminDashboard({
@@ -98,6 +100,7 @@ export default function AdminDashboard({
     projects: "Projects",
     certificates: "Certificates",
     visitors: "Visitors",
+    appearance: "Appearance",
   };
 
   const renderItems = (items, type) => (
@@ -219,6 +222,16 @@ export default function AdminDashboard({
             <Users size={19} />
             Visitors
           </button>
+
+          <button
+            className={
+              activeTab === "appearance" ? "active" : ""
+            }
+            onClick={() => setActiveTab("appearance")}
+          >
+            <Palette size={19} />
+            Appearance
+          </button>
         </nav>
 
         <div className="ad-sidebar-bottom">
@@ -251,7 +264,11 @@ export default function AdminDashboard({
           <div className="ad-header-right">
             <button
               className="ad-refresh"
-              disabled={loading || refreshing}
+              disabled={
+                loading ||
+                refreshing ||
+                activeTab === "appearance"
+              }
               onClick={refreshData}
               aria-label="Refresh data"
               title="Refresh data"
@@ -271,13 +288,17 @@ export default function AdminDashboard({
         </header>
 
         <div className="ad-content">
-          {error && activeTab !== "visitors" && (
-            <div className="ad-error" role="alert">
-              {error}
-            </div>
-          )}
+          {error &&
+            activeTab !== "visitors" &&
+            activeTab !== "appearance" && (
+              <div className="ad-error" role="alert">
+                {error}
+              </div>
+            )}
 
-          {activeTab === "visitors" ? (
+          {activeTab === "appearance" ? (
+            <AppearanceManager />
+          ) : activeTab === "visitors" ? (
             <VisitorHistory refreshKey={refreshKey} />
           ) : loading ? (
             <div className="ad-loading">

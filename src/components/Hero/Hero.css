@@ -554,4 +554,21 @@
   .profile-photo {
     transition: none;
   }
+}/* =========================================
+   Dynamic Profile Image Background
+   ========================================= */
+
+.profile-image-container {
+  background:
+    radial-gradient(
+      ellipse at 22% 38%,
+      color-mix(in srgb, var(--primary) 42%, transparent),
+      transparent 65%
+    ),
+    radial-gradient(
+      ellipse at 82% 45%,
+      color-mix(in srgb, var(--accent) 38%, transparent),
+      transparent 65%
+    ),
+    color-mix(in srgb, var(--bg) 90%, var(--primary) 10%);
 }
