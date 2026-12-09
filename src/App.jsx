@@ -8,7 +8,7 @@ import Navbar from "./components/Navbar/Navbar";
 import Hero from "./components/Hero/Hero";
 import Footer from "./components/Footer/Footer";
 import { navLinks } from "./data/portfolioData";
-import { getAppearance, DEFAULT_THEME } from "./lib/appearance";
+import { DEFAULT_THEME } from "./lib/appearance";
 import "./App.css";
 
 const About = lazy(() => import("./components/About/About"));
@@ -20,7 +20,7 @@ const Contact = lazy(() => import("./components/Contact/Contact"));
 
 const PRELOADER_SESSION_KEY = "portfolio-preloader-seen";
 
-function App() {
+function App({ initialAppearance = DEFAULT_THEME }) {
   const [dark, setDark] = useState(() => {
     try {
       const saved = localStorage.getItem("portfolio-theme");
@@ -47,31 +47,12 @@ function App() {
   const [activeSection, setActiveSection] = useState("home");
 
   // Dynamic appearance settings
-  const [appearance, setAppearance] = useState(DEFAULT_THEME);
+  const [appearance] = useState(initialAppearance);
 
   const lenisRef = useRef(null);
   const programmaticTargetRef = useRef(null);
   const programmaticTimerRef = useRef(null);
   const anchorRafRef = useRef(null);
-
-  // Load published appearance settings from Supabase
-  useEffect(() => {
-    let active = true;
-
-    getAppearance()
-      .then((settings) => {
-        if (active) {
-          setAppearance(settings);
-        }
-      })
-      .catch(() => {
-        // Keep default colours if the database is unavailable.
-      });
-
-    return () => {
-      active = false;
-    };
-  }, []);
 
   // Apply dynamic colour variables
   useEffect(() => {

@@ -18,20 +18,110 @@ const root = createRoot(
   document.getElementById("root")
 );
 
-const page = isAdmin
-  ? import("./pages/Admin/Admin.jsx")
-  : import("./App.jsx");
+async function initializePortfolio() {
+  const { getAppearance, DEFAULT_THEME } =
+    await import("./lib/appearance");
 
-page.then(({ default: Page }) => {
+  let appearance = DEFAULT_THEME;
+  let dark = true;
+  let timeoutId;
+
+  try {
+    dark = localStorage.getItem("portfolio-theme") !== "light";
+  } catch {
+    // Use dark mode when storage is unavailable.
+  }
+
+  try {
+    appearance = await Promise.race([
+      getAppearance(),
+      new Promise((resolve) => {
+        timeoutId = setTimeout(
+          () => resolve(DEFAULT_THEME),
+          3000
+        );
+      }),
+    ]);
+  } catch {
+    appearance = DEFAULT_THEME;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  const html = document.documentElement;
+
+  html.classList.toggle("dark", dark);
+  html.classList.toggle("light", !dark);
+
+  html.style.setProperty(
+    "--appearance-bg",
+    appearance.background
+  );
+
+  html.style.setProperty(
+    "--appearance-primary",
+    appearance.primary_color
+  );
+
+  html.style.setProperty(
+    "--appearance-secondary",
+    appearance.secondary_color
+  );
+
+  html.style.setProperty(
+    "--appearance-accent",
+    appearance.accent_color
+  );
+
+  const themeMeta = document.querySelector(
+    'meta[name="theme-color"]'
+  );
+
+  if (themeMeta) {
+    themeMeta.setAttribute(
+      "content",
+      dark ? appearance.background : "#f6f8fc"
+    );
+  }
+
+  return appearance;
+}
+
+async function startApp() {
+  if (isAdmin) {
+    const { default: Admin } =
+      await import("./pages/Admin/Admin.jsx");
+
+    root.render(
+      createElement(
+        StrictMode,
+        null,
+        createElement(Admin)
+      )
+    );
+
+    return;
+  }
+
+  const [
+    { default: App },
+    initialAppearance,
+  ] = await Promise.all([
+    import("./App.jsx"),
+    initializePortfolio(),
+  ]);
+
   root.render(
     createElement(
       StrictMode,
       null,
-      createElement(Page)
+      createElement(App, {
+        initialAppearance,
+      })
     )
   );
 
-  if (!isAdmin) {
-    trackVisitor();
-  }
-});
+  trackVisitor();
+}
+
+startApp();
