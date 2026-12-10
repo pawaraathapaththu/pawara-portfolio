@@ -1,3 +1,4 @@
+import "./pages/Admin/SkillsManager.css";
 import "./pages/Admin/AboutManager.css";
 
 import { StrictMode, createElement } from "react";

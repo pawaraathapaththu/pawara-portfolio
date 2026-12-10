@@ -16,7 +16,6 @@ import {
 } from "lucide-react";
 
 import {
-  ABOUT_ICONS,
   DEFAULT_ABOUT,
   getAboutSettings,
   saveAboutSettings,
@@ -103,31 +102,6 @@ export default function AboutManager() {
     );
   };
 
-  const addTechnology = () => {
-    if (form.technologies.length >= 24) return;
-
-    update("technologies", [
-      ...form.technologies,
-      {
-        id: crypto.randomUUID(),
-        name: "",
-        iconKey: "code",
-        color: "#60a5fa",
-      },
-    ]);
-  };
-
-  const updateTechnology = (index, changes) => {
-    update(
-      "technologies",
-      form.technologies.map((item, i) =>
-        i === index
-          ? { ...item, ...changes }
-          : item
-      )
-    );
-  };
-
   const selectImage = (event) => {
     const file = event.target.files?.[0];
     event.target.value = "";
@@ -193,14 +167,6 @@ export default function AboutManager() {
       return;
     }
 
-    if (
-      form.technologies.some(
-        (item) => !item.name.trim()
-      )
-    ) {
-      setError("Enter a name for every technology.");
-      return;
-    }
 
     setBusy(true);
 
@@ -505,113 +471,7 @@ export default function AboutManager() {
               </div>
             </section>
 
-            <section className="hm-card">
-              <div className="hm-section-header">
-                <h2>Core Technologies</h2>
-
-                <button
-                  type="button"
-                  className="hm-add"
-                  disabled={
-                    form.technologies.length >= 24
-                  }
-                  onClick={addTechnology}
-                >
-                  <Plus size={16} />
-                  Add Technology
-                </button>
-              </div>
-
-              <p className="hm-help">
-                Customize technology names, icons,
-                colours and display order.
-              </p>
-
-              <div className="abm-items">
-                {form.technologies.map((item, index) => (
-                  <div
-                    className="abm-item"
-                    key={item.id}
-                  >
-                    <div className="abm-item-header">
-                      <strong>
-                        <Code2
-                          size={18}
-                          style={{ color: item.color }}
-                        />
-                        {item.name || "New Technology"}
-                      </strong>
-
-                      {itemActions("technologies", index)}
-                    </div>
-
-                    <div className="abm-tech-fields">
-                      <label className="hm-field">
-                        <span>Technology Name</span>
-
-                        <input
-                          required
-                          maxLength={50}
-                          value={item.name}
-                          onChange={(e) =>
-                            updateTechnology(index, {
-                              name: e.target.value,
-                            })
-                          }
-                        />
-                      </label>
-
-                      <label className="hm-field">
-                        <span>Technology Icon</span>
-
-                        <select
-                          value={item.iconKey}
-                          onChange={(e) => {
-                            const icon = ABOUT_ICONS.find(
-                              (entry) =>
-                                entry.key === e.target.value
-                            );
-
-                            updateTechnology(index, {
-                              iconKey: e.target.value,
-                              color:
-                                icon?.color || "#60a5fa",
-                            });
-                          }}
-                        >
-                          {ABOUT_ICONS.map((icon) => (
-                            <option
-                              key={icon.key}
-                              value={icon.key}
-                            >
-                              {icon.label}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-
-                      <label className="hm-field">
-                        <span>Icon Colour</span>
-
-                        <div className="abm-color-row">
-                          <input
-                            type="color"
-                            value={item.color}
-                            onChange={(e) =>
-                              updateTechnology(index, {
-                                color: e.target.value,
-                              })
-                            }
-                          />
-
-                          <span>{item.color}</span>
-                        </div>
-                      </label>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </section>
+            
 
             <div className="hm-actions">
               <button

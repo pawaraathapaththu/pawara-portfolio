@@ -29,6 +29,23 @@ import {
   currentlyLearning,
   professionalSkills,
 } from "../../data/portfolioData";
+import { useEffect, useState } from "react";
+import { Icon as IconifyIcon } from "@iconify/react";
+import { Code2 } from "lucide-react";
+
+import {
+  getPublishedSkills,
+} from "../../lib/skillsService";
+
+import {
+  normalizeSkillIcon,
+} from "../../lib/skillIconService";
+
+import {
+  normalizeCategoryIcon,
+  getRecommendedCategoryIcon,
+} from "../../lib/categoryIcons";
+
 import "./Skills.css";
 
 const skillIconMap = {
@@ -62,22 +79,7 @@ const professionalIconMap = {
   communication: MessageSquare,
 };
 
-const marqueeItems = [
-  { name: "React.js", iconKey: "react" },
-  { name: "JavaScript", iconKey: "javascript" },
-  { name: "HTML5", iconKey: "html" },
-  { name: "CSS3", iconKey: "css" },
-  { name: "Node.js", iconKey: "nodejs" },
-  { name: "PHP", iconKey: "php" },
-  { name: "REST APIs", iconKey: "api" },
-  { name: "Socket.IO", iconKey: "socketio" },
-  { name: "MySQL", iconKey: "mysql" },
-  { name: "SQL", iconKey: "sql" },
-  { name: "Git", iconKey: "git" },
-  { name: "GitHub", iconKey: "github" },
-  { name: "VS Code", iconKey: "vscode" },
-  { name: "Postman", iconKey: "postman" },
-];
+
 
 const containerVariants = {
   hidden: {},
@@ -95,8 +97,113 @@ const cardVariants = {
   },
 };
 
+function DynamicSkillIcon({
+  skill,
+  size = 17,
+  professional = false,
+}) {
+  const [failed, setFailed] = useState(false);
+
+  const icon = normalizeSkillIcon(skill);
+
+  if (!failed && icon.iconSource === "iconify") {
+    return (
+      <IconifyIcon
+        icon={icon.iconifyName}
+        width={size}
+        height={size}
+        aria-hidden="true"
+      />
+    );
+  }
+
+  if (!failed && icon.iconSource === "custom") {
+    return (
+      <img
+        src={icon.iconUrl}
+        alt=""
+        referrerPolicy="no-referrer"
+        onError={() => setFailed(true)}
+        style={{
+          width: size,
+          height: size,
+          objectFit: "contain",
+          flexShrink: 0,
+        }}
+      />
+    );
+  }
+
+  if (professional) {
+    const ProfIcon =
+      professionalIconMap[skill.iconKey] || Users;
+
+    return <ProfIcon size={size} />;
+  }
+
+  const entry = skillIconMap[skill.iconKey];
+
+  const FallbackIcon = entry?.Icon || Code2;
+
+  return (
+    <FallbackIcon
+      size={size}
+      style={{
+        color: entry?.color || "var(--primary)",
+      }}
+      aria-hidden="true"
+    />
+  );
+}
+
 function Skills() {
   const prefersReducedMotion = useReducedMotion();
+
+  const [skillsData, setSkillsData] = useState({
+    categories: skillCategories,
+    professional_skills: professionalSkills,
+    currently_learning: currentlyLearning,
+  });
+
+  useEffect(() => {
+    let active = true;
+
+    getPublishedSkills()
+      .then((data) => {
+        if (active) setSkillsData(data);
+      })
+      .catch((error) => {
+        console.warn(
+          "Unable to load dynamic skills:",
+          error.message
+        );
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const categories = skillsData.categories.filter(
+    (category) => category.skills.length > 0
+  );
+
+  const professional =
+    skillsData.professional_skills;
+
+  const learning =
+    skillsData.currently_learning;
+
+  const marqueeItems = [
+    ...new Map(
+      categories
+        .flatMap((category) => category.skills)
+        .map((skill) => [
+          skill.name.toLowerCase(),
+          skill,
+        ])
+    ).values(),
+  ];
 
   const handleCardMouseMove = (e) => {
     if (prefersReducedMotion) return;
@@ -140,7 +247,7 @@ function Skills() {
           whileInView="visible"
           viewport={{ once: true, amount: 0.12 }}
         >
-          {skillCategories.map((category) => {
+          {categories.map((category) => {
             const CategoryIcon = categoryIconMap[category.id] || Layout;
             return (
               <motion.div
@@ -153,7 +260,20 @@ function Skills() {
 
                 <div className="skill-category-header">
                   <div className="skill-category-icon" aria-hidden="true">
-                    <CategoryIcon size={20} />
+                    {normalizeCategoryIcon(category.categoryIcon) ||
+                      !categoryIconMap[category.id] ? (
+                      <IconifyIcon
+                        icon={
+                          normalizeCategoryIcon(category.categoryIcon) ||
+                          getRecommendedCategoryIcon(category.title)
+                        }
+                        width={20}
+                        height={20}
+                        style={{ color: "inherit" }}
+                      />
+                    ) : (
+                      <CategoryIcon size={20} />
+                    )}
                   </div>
                   <div className="skill-category-meta">
                     <h3 className="skill-category-title">{category.title}</h3>
@@ -163,21 +283,19 @@ function Skills() {
 
                 <div className="skill-tiles-grid">
                   {category.skills.map((skill) => {
-                    const entry = skillIconMap[skill.iconKey];
-                    const SkillIcon = entry?.Icon;
-                    const iconColor = entry?.color || "var(--primary)";
+
 
                     return (
                       <div key={skill.name} className="skill-tile">
-                        {SkillIcon && (
-                          <span
-                            className="skill-tile-icon"
-                            style={{ color: iconColor }}
-                            aria-hidden="true"
-                          >
-                            <SkillIcon size={17} />
-                          </span>
-                        )}
+                        <span
+                          className="skill-tile-icon"
+                          aria-hidden="true"
+                        >
+                          <DynamicSkillIcon
+                            skill={skill}
+                            size={17}
+                          />
+                        </span>
                         <span className="skill-tile-name">{skill.name}</span>
                       </div>
                     );
@@ -189,7 +307,7 @@ function Skills() {
         </motion.div>
 
         {/* Professional Skills Row */}
-        {professionalSkills && professionalSkills.length > 0 && (
+        {professional.length > 0 && (
           <div className="prof-skills-block">
             <div className="prof-skills-header">
               <h3 className="prof-skills-heading">Professional Skills</h3>
@@ -203,8 +321,8 @@ function Skills() {
               whileInView="visible"
               viewport={{ once: true, amount: 0.15 }}
             >
-              {professionalSkills.map((skill) => {
-                const ProfIcon = professionalIconMap[skill.iconKey] || Users;
+              {professional.map((skill) => {
+
                 return (
                   <motion.div
                     key={skill.name}
@@ -212,7 +330,11 @@ function Skills() {
                     variants={cardVariants}
                   >
                     <span className="prof-skill-icon-box" aria-hidden="true">
-                      <ProfIcon size={20} />
+                      <DynamicSkillIcon
+                        skill={skill}
+                        size={20}
+                        professional
+                      />
                     </span>
                     <span className="prof-skill-label">{skill.name}</span>
                   </motion.div>
@@ -226,14 +348,13 @@ function Skills() {
         <div className="skills-marquee-wrap" aria-label="Technology stack marquee">
           <div className="skills-marquee-track">
             {[...marqueeItems, ...marqueeItems].map((item, idx) => {
-              const entry = skillIconMap[item.iconKey];
-              const ItemIcon = entry?.Icon;
-              const iconColor = entry?.color || "var(--primary)";
+
               return (
                 <div key={`${item.name}-${idx}`} className="marquee-chip">
-                  {ItemIcon && (
-                    <ItemIcon size={16} style={{ color: iconColor }} aria-hidden="true" />
-                  )}
+                  <DynamicSkillIcon
+                    skill={item}
+                    size={16}
+                  />
                   <span>{item.name}</span>
                 </div>
               );
@@ -242,7 +363,7 @@ function Skills() {
         </div>
 
         {/* Currently Learning Strip */}
-        {currentlyLearning && currentlyLearning.length > 0 && (
+        {learning.length > 0 && (
           <motion.div
             className="glass-card learning-strip"
             initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
@@ -255,7 +376,7 @@ function Skills() {
               <span>Currently Learning</span>
             </div>
             <div className="learning-chips">
-              {currentlyLearning.map((item) => (
+              {learning.map((item) => (
                 <span key={item} className="learning-chip">
                   {item}
                 </span>

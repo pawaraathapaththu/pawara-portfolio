@@ -22,6 +22,8 @@ import VisitorHistory from "./VisitorHistory";
 import AppearanceManager from "./AppearanceManager";
 import HeroManager from "./HeroManager";
 import AboutManager from "./AboutManager";
+import SkillsManager from "./SkillsManager";
+import { Code2 as SkillsIcon } from "lucide-react";
 import "./AdminDashboard.css";
 
 export default function AdminDashboard({
@@ -107,6 +109,7 @@ export default function AdminDashboard({
     appearance: "Appearance",
     hero: "Home Manager",
     about: "About Manager",
+    skills: "Skills Manager",
   };
 
   const renderItems = (items, type) => (
@@ -246,6 +249,13 @@ export default function AdminDashboard({
             <AboutIcon size={19} />
             About Manager
           </button>
+          <button
+            className={activeTab === "skills" ? "active" : ""}
+            onClick={() => setActiveTab("skills")}
+          >
+            <SkillsIcon size={19} />
+            Skills Manager
+          </button>
         </nav>
 
         <div className="ad-sidebar-bottom">
@@ -310,7 +320,9 @@ export default function AdminDashboard({
               </div>
             )}
 
-          {activeTab === "about" ? (
+          {activeTab === "skills" ? (
+            <SkillsManager />
+          ) : activeTab === "about" ? (
             <AboutManager />
           ) : activeTab === "hero" ? (
             <HeroManager />
