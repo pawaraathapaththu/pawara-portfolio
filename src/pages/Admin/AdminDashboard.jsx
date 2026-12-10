@@ -11,6 +11,7 @@ import {
   Database,
   Users,
   Palette,
+  House,
 } from "lucide-react";
 
 import { supabase } from "../../lib/supabase";
@@ -18,6 +19,7 @@ import ProjectManager from "./ProjectManager";
 import CertificateManager from "./CertificateManager";
 import VisitorHistory from "./VisitorHistory";
 import AppearanceManager from "./AppearanceManager";
+import HeroManager from "./HeroManager";
 import "./AdminDashboard.css";
 
 export default function AdminDashboard({
@@ -101,6 +103,7 @@ export default function AdminDashboard({
     certificates: "Certificates",
     visitors: "Visitors",
     appearance: "Appearance",
+    hero: "Home Manager",
   };
 
   const renderItems = (items, type) => (
@@ -232,6 +235,10 @@ export default function AdminDashboard({
             <Palette size={19} />
             Appearance
           </button>
+          <button className={activeTab === "hero" ? "active" : ""} onClick={() => setActiveTab("hero")}>
+            <House size={19} />
+            Home Manager
+          </button>
         </nav>
 
         <div className="ad-sidebar-bottom">
@@ -296,7 +303,9 @@ export default function AdminDashboard({
               </div>
             )}
 
-          {activeTab === "appearance" ? (
+          {activeTab === "hero" ? (
+            <HeroManager />
+          ) : activeTab === "appearance" ? (
             <AppearanceManager />
           ) : activeTab === "visitors" ? (
             <VisitorHistory refreshKey={refreshKey} />

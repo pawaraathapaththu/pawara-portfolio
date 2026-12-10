@@ -9,6 +9,7 @@ import Hero from "./components/Hero/Hero";
 import Footer from "./components/Footer/Footer";
 import { navLinks } from "./data/portfolioData";
 import { DEFAULT_THEME } from "./lib/appearance";
+import { DEFAULT_HERO } from "./lib/heroService";
 import "./App.css";
 
 const About = lazy(() => import("./components/About/About"));
@@ -20,7 +21,7 @@ const Contact = lazy(() => import("./components/Contact/Contact"));
 
 const PRELOADER_SESSION_KEY = "portfolio-preloader-seen";
 
-function App({ initialAppearance = DEFAULT_THEME }) {
+function App({ initialAppearance = DEFAULT_THEME, initialHero = DEFAULT_HERO }) {
   const [dark, setDark] = useState(() => {
     try {
       const saved = localStorage.getItem("portfolio-theme");
@@ -556,7 +557,7 @@ function App({ initialAppearance = DEFAULT_THEME }) {
         />
 
         <main id="main-content">
-          <Hero isReady={!showPreloader} />
+          <Hero isReady={!showPreloader} hero={initialHero} />
 
           <Suspense
             fallback={

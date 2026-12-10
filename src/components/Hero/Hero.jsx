@@ -87,7 +87,7 @@ function MagneticButton({ children, className, ...props }) {
   );
 }
 
-function Hero({ isReady = true }) {
+function Hero({ isReady = true, hero }) {
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef(null);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
@@ -107,7 +107,7 @@ function Hero({ isReady = true }) {
     return () => observer.disconnect();
   }, []);
 
-  const typedRole = useTypewriter(personalInfo.animatedRoles, isReady && isHeroVisible);
+  const typedRole = useTypewriter(hero.animated_roles, isReady && isHeroVisible);
   const hasGitHub = Boolean(
     personalInfo.social.github && personalInfo.social.github.trim() !== ""
   );
@@ -157,7 +157,7 @@ function Hero({ isReady = true }) {
           animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
           transition={{ duration: 0.65, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
         >
-          <p className="hero-greeting">Hello, I&apos;m</p>
+          <p className="hero-greeting">{hero.greeting}</p>
 
           <h1 className="hero-title">
             <motion.span
@@ -166,7 +166,7 @@ function Hero({ isReady = true }) {
               animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               transition={{ duration: 0.5, delay: 0.14 }}
             >
-              {personalInfo.firstName}
+              {hero.first_name}
             </motion.span>{" "}
             <motion.span
               className="hero-name-word gradient-text-animated"
@@ -174,7 +174,7 @@ function Hero({ isReady = true }) {
               animate={isReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 18 }}
               transition={{ duration: 0.5, delay: 0.26 }}
             >
-              {personalInfo.lastName}
+              {hero.last_name}
             </motion.span>
           </h1>
 
@@ -186,18 +186,17 @@ function Hero({ isReady = true }) {
           </div>
 
           <p className="hero-description">
-            Passionate about building modern, scalable web applications with clean code, intuitive
-            interfaces, and meaningful user experiences.
+            {hero.description}
           </p>
 
           <div className="hero-meta">
             <span className="hero-meta-item">
               <GraduationCap size={16} />
-              BIT, University of Moratuwa
+              {hero.education_label}
             </span>
             <span className="hero-meta-item">
               <MapPin size={16} />
-              {personalInfo.location}
+              {hero.location}
             </span>
           </div>
 
@@ -295,8 +294,8 @@ function Hero({ isReady = true }) {
               <div className="profile-ring" aria-hidden="true" />
               <div className="profile-image-container">
                 <img
-                  src="/profile-transparent.png"
-                  alt={personalInfo.fullName}
+                  src={hero.profile_image}
+                  alt={hero.first_name + String.fromCharCode(32) + hero.last_name}
                   width={460}
                   height={460}
                   loading="eager"

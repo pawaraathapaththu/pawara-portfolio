@@ -1,3 +1,4 @@
+
 import { StrictMode, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import { trackVisitor } from "./lib/visitorTracker";
@@ -10,6 +11,7 @@ import "./pages/Admin/ProjectManager.css";
 import "./pages/Admin/CertificateManager.css";
 import "./pages/Admin/VisitorHistory.css";
 import "./pages/Admin/AppearanceManager.css";
+import "./pages/Admin/HeroManager.css";
 
 const isAdmin =
   window.location.pathname.replace(/\/+$/, "") === "/admin";
@@ -27,7 +29,8 @@ async function initializePortfolio() {
   let timeoutId;
 
   try {
-    dark = localStorage.getItem("portfolio-theme") !== "light";
+    dark =
+      localStorage.getItem("portfolio-theme") !== "light";
   } catch {
     // Use dark mode when storage is unavailable.
   }
@@ -87,6 +90,29 @@ async function initializePortfolio() {
   return appearance;
 }
 
+async function initializeHero() {
+  const { getHeroSettings, DEFAULT_HERO } =
+    await import("./lib/heroService");
+
+  let timeoutId;
+
+  try {
+    return await Promise.race([
+      getHeroSettings(),
+      new Promise((resolve) => {
+        timeoutId = setTimeout(
+          () => resolve(DEFAULT_HERO),
+          3000
+        );
+      }),
+    ]);
+  } catch {
+    return DEFAULT_HERO;
+  } finally {
+    clearTimeout(timeoutId);
+  }
+}
+
 async function startApp() {
   if (isAdmin) {
     const { default: Admin } =
@@ -106,9 +132,11 @@ async function startApp() {
   const [
     { default: App },
     initialAppearance,
+    initialHero,
   ] = await Promise.all([
     import("./App.jsx"),
     initializePortfolio(),
+    initializeHero(),
   ]);
 
   root.render(
@@ -117,6 +145,7 @@ async function startApp() {
       null,
       createElement(App, {
         initialAppearance,
+        initialHero,
       })
     )
   );
