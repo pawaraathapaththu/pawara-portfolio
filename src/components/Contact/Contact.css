@@ -513,3 +513,154 @@
 #contact .copy-email-btn {
   display: none;
 }
+/* ==========================================
+   Mobile Contact Responsive V2
+   ========================================== */
+
+@media (max-width: 640px) {
+
+  #contact .contact-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  #contact .contact-info-column {
+    padding: 16px;
+    gap: 10px;
+    border-radius: 16px;
+  }
+
+  #contact .contact-intro h3 {
+    font-size: 20px;
+    line-height: 1.4;
+  }
+
+  #contact .contact-intro p,
+  #contact .contact-form-intro {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+
+  #contact .contact-info-column .contact-card {
+    padding: 12px 0;
+    gap: 12px;
+  }
+
+  #contact .contact-card-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+  }
+
+  #contact .contact-card-title {
+    font-size: 14px;
+    margin-bottom: 5px;
+  }
+
+  #contact .contact-card-link,
+  #contact .contact-card-text {
+    font-size: 13px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  #contact .contact-email-row {
+    min-width: 0;
+    gap: 6px;
+  }
+
+  /* Social links */
+
+  #contact .contact-socials-card {
+    padding-top: 14px;
+    gap: 12px;
+  }
+
+  #contact .contact-socials-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  #contact .contact-social-icon-btn {
+    min-height: 46px;
+    justify-content: center;
+    padding: 10px 6px;
+    gap: 7px;
+  }
+
+  #contact .contact-social-name {
+    font-size: 12px;
+  }
+
+  /* Message form */
+
+  #contact .contact-form {
+    padding: 16px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+
+  #contact .contact-form-heading {
+    font-size: 20px;
+  }
+
+  #contact .form-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+
+  #contact .floating-field input,
+  #contact .floating-field textarea {
+    box-sizing: border-box;
+    font-size: 16px;
+    border-radius: 10px;
+    padding: 23px 12px 9px;
+  }
+
+  #contact .floating-field input {
+    min-height: 52px;
+  }
+
+  #contact .floating-field label {
+    left: 12px;
+    top: 16px;
+  }
+
+  #contact .floating-field input:focus + label,
+  #contact .floating-field input:not(:placeholder-shown) + label,
+  #contact .floating-field textarea:focus + label,
+  #contact .floating-field textarea:not(:placeholder-shown) + label {
+    top: 6px;
+    font-size: 11px;
+  }
+
+  #contact .contact-form textarea {
+    min-height: 130px;
+  }
+
+  #contact .btn-submit {
+    min-height: 48px;
+    font-size: 14px;
+    border-radius: 12px;
+  }
+
+  #contact .form-status {
+    font-size: 12px;
+    overflow-wrap: anywhere;
+  }
+
+  #contact .field-error {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 360px) {
+  #contact .contact-info-column,
+  #contact .contact-form {
+    padding: 13px;
+  }
+
+  #contact .contact-socials-row {
+    grid-template-columns: 1fr;
+  }
+}

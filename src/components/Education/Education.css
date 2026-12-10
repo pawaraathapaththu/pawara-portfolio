@@ -17,4 +17,114 @@
 .education-tags span { color: var(--primary); background: var(--primary-soft); border: 1px solid var(--primary-border); border-radius: 8px; padding: 5px 10px; font-size: 12px; }
 @media (hover: hover) { .education-card:hover { border-color: var(--primary); box-shadow: 0 6px 24px var(--primary-soft); } }
 @media (max-width: 640px) { .education-card { padding: 18px; border-radius: 16px; } .education-stack { gap: 14px; } .education-icon { width: 40px; height: 40px; flex-basis: 40px; } .education-card-top { gap: 10px; } }
-@media (prefers-reduced-motion: reduce) { .education-card { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .education-card { transition: none; } }/* Mobile Education Responsive V2 */
+
+@media (max-width: 640px) {
+  .education-stack {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .education-card {
+    min-width: 0;
+    padding: 16px;
+    border-radius: 16px;
+  }
+
+  .education-card-top {
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+
+  .education-identity {
+    width: 100%;
+    gap: 10px;
+  }
+
+  .education-identity > div:last-child {
+    min-width: 0;
+  }
+
+  .education-icon {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    border-radius: 10px;
+  }
+
+  .education-icon svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .education-institution {
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .education-category {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .education-card-status {
+    font-size: 11px;
+    padding: 4px 9px;
+  }
+
+  .education-card-status.is-completed {
+    color: var(--success-text);
+    background: var(--success-soft);
+    border-color: var(--success-border);
+  }
+
+  .education-degree {
+    font-size: 18px;
+    line-height: 1.4;
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+  }
+
+  .education-meta {
+    gap: 6px 12px;
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .education-meta svg {
+    flex-shrink: 0;
+    width: 14px;
+    height: 14px;
+  }
+
+  .education-description {
+    font-size: 13px;
+    line-height: 1.7;
+    margin-top: 10px;
+  }
+
+  .education-tags {
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+  }
+
+  .education-tags span {
+    font-size: 11px;
+    padding: 4px 8px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 360px) {
+  .education-card {
+    padding: 13px;
+  }
+
+  .education-degree {
+    font-size: 17px;
+  }
+}

@@ -339,4 +339,195 @@
     width: auto;
     justify-content: center;
   }
+}/* ==========================================
+   Mobile Skills Responsive V2
+   ========================================== */
+
+@media (max-width: 640px) {
+  .skills-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .skill-category-card {
+    min-width: 0;
+    height: auto;
+    padding: 16px;
+    gap: 14px;
+    border-radius: 16px;
+  }
+
+  .skill-category-header {
+    gap: 10px;
+  }
+
+  .skill-category-icon {
+    width: 36px;
+    height: 36px;
+  }
+
+  .skill-category-icon svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .skill-category-title {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+
+  .skill-category-desc {
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  .skill-tiles-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 0;
+  }
+
+  .skill-tile {
+    min-width: 0;
+    min-height: 40px;
+    padding: 9px 10px;
+    gap: 8px;
+  }
+
+  .skill-tile-name {
+    font-size: 12.5px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
+  }
+
+  .skill-tile-icon svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  /* Professional Skills */
+
+  .prof-skills-block {
+    margin-top: 26px;
+  }
+
+  .prof-skills-header {
+    margin-bottom: 14px;
+  }
+
+  .prof-skills-heading {
+    font-size: 21px;
+  }
+
+  .prof-skills-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .prof-skill-card {
+    min-width: 0;
+    min-height: 100px;
+    padding: 14px 10px;
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    gap: 10px;
+    border-radius: 14px;
+  }
+
+  .prof-skill-icon-box {
+    width: 36px;
+    height: 36px;
+  }
+
+  .prof-skill-icon-box svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .prof-skill-label {
+    font-size: 12.5px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+
+  /* Technology Marquee */
+
+  .skills-marquee-wrap {
+    margin-top: 20px;
+  }
+
+  .skills-marquee-track {
+    gap: 10px;
+    animation-duration: 42s;
+  }
+
+  .marquee-chip {
+    font-size: 12px;
+    padding: 7px 11px;
+    gap: 6px;
+  }
+
+  /* Currently Learning */
+
+  .learning-strip {
+    margin-top: 16px;
+    padding: 16px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+    border-radius: 16px;
+  }
+
+  .learning-label {
+    font-size: 14px;
+  }
+
+  .learning-chips {
+    gap: 7px;
+    max-width: 100%;
+  }
+
+  .learning-chip {
+    font-size: 11px;
+    padding: 6px 10px;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 360px) {
+  .skill-category-card {
+    padding: 13px;
+  }
+
+  .skill-tile {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .skill-tile-name {
+    font-size: 12px;
+  }
+
+  .prof-skill-label {
+    font-size: 12px;
+  }
+}
+
+/* Disable unnecessary hover effects on touchscreens */
+
+@media (hover: none) {
+  .skill-card-spotlight,
+  .skill-category-card::before {
+    display: none;
+  }
+
+  .skill-category-card:hover,
+  .skill-tile:hover,
+  .prof-skill-card:hover {
+    transform: none;
+  }
 }

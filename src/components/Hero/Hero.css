@@ -571,4 +571,183 @@
       transparent 65%
     ),
     color-mix(in srgb, var(--bg) 90%, var(--primary) 10%);
+}/* ==========================================
+   Mobile Hero Responsive V2
+   ========================================== */
+
+@media (max-width: 640px) {
+  .hero-section {
+    min-height: auto;
+    padding: 90px 0 40px;
+  }
+
+  .hero-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+
+  .hero-content {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .hero-visual {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .profile-composition {
+    width: min(240px, 68vw);
+    max-width: 100%;
+  }
+
+  .profile-frame-outer {
+    width: 82%;
+  }
+
+  .profile-image-container {
+    width: calc(100% - 10px);
+    height: calc(100% - 10px);
+  }
+
+  .profile-ring {
+    padding: 2px;
+  }
+
+  .orbit-tech-badge {
+    width: 34px;
+    height: 34px;
+    top: -17px;
+    margin-left: -17px;
+    border-radius: 10px;
+  }
+
+  .orbit-tech-inner svg {
+    width: 17px;
+    height: 17px;
+  }
+
+  .hero-greeting {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .hero-title {
+    font-size: clamp(30px, 8.5vw, 42px);
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+    margin-bottom: 10px;
+  }
+
+  .hero-name-word {
+    display: block;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-role-wrapper {
+    min-width: 0;
+    min-height: 30px;
+    margin-bottom: 12px;
+  }
+
+  .hero-role {
+    font-size: clamp(16px, 4.6vw, 20px);
+    line-height: 1.4;
+  }
+
+  .hero-description {
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 38ch;
+    margin-bottom: 16px;
+  }
+
+  .hero-meta {
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    margin-bottom: 20px;
+  }
+
+  .hero-meta-item {
+    font-size: 12.5px;
+    line-height: 1.5;
+    justify-content: center;
+  }
+
+  .hero-meta-item svg {
+    width: 15px;
+    height: 15px;
+    flex-shrink: 0;
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    width: 100%;
+    max-width: 380px;
+    margin: 0 auto;
+  }
+
+  .hero-actions .btn {
+    min-height: 46px;
+    width: 100%;
+    padding: 11px 8px;
+    font-size: 13px;
+    gap: 7px;
+  }
+
+  .hero-actions .btn-primary {
+    grid-column: 1 / -1;
+  }
+
+  .hero-actions .btn svg {
+    flex-shrink: 0;
+    width: 16px;
+    height: 16px;
+  }
+
+  .hero-socials {
+    gap: 10px;
+    margin-top: 18px;
+    justify-content: center;
+  }
+
+  .hero-socials .hero-social-icon {
+    width: 44px;
+    height: 44px;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-section {
+    padding-top: 84px;
+    padding-bottom: 32px;
+  }
+
+  .hero-grid {
+    padding-left: 16px;
+    padding-right: 16px;
+    gap: 14px;
+  }
+
+  .profile-composition {
+    width: min(210px, 68vw);
+  }
+
+  .hero-title {
+    font-size: 30px;
+  }
+
+  .hero-description {
+    font-size: 13.5px;
+  }
+
+  .hero-actions .btn {
+    font-size: 12px;
+  }
 }

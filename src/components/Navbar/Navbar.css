@@ -257,4 +257,145 @@
   .navbar-outer {
     padding: 10px 12px 0;
   }
+}/* ==========================================
+   Mobile Responsive Navbar V2
+   ========================================== */
+
+@media (max-width: 900px) {
+  .navbar-outer {
+    padding: 10px 12px 0;
+    padding-top: max(10px, env(safe-area-inset-top));
+  }
+
+  .navbar-floating {
+    position: relative;
+    z-index: 160;
+    min-height: 58px;
+    padding: 6px 10px 6px 14px;
+    gap: 10px;
+  }
+
+  .navbar-outer.scrolled .navbar-floating {
+    transform: none;
+  }
+
+  .nav-actions {
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .navbar-floating .icon-btn,
+  .navbar-floating .menu-btn {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+
+  .navbar-floating .logo-link {
+    min-width: 0;
+  }
+
+  .menu-btn.open {
+    color: var(--primary);
+    background: var(--primary-soft);
+    border-color: var(--primary-border);
+  }
+
+  .nav-mobile-fullscreen {
+    position: absolute;
+    inset: auto;
+    top: calc(100% + 8px);
+    left: 12px;
+    right: 12px;
+
+    z-index: 140;
+    display: block;
+    pointer-events: auto;
+
+    width: auto;
+    height: auto;
+
+    max-height: calc(100vh - 100px);
+    max-height: calc(100dvh - 100px - env(safe-area-inset-top));
+
+    padding: 12px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+
+    background: var(--bg-soft);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+
+    box-shadow: var(--shadow-nav-scrolled);
+  }
+
+  .mobile-drawer-links {
+    width: 100%;
+    max-width: none;
+    gap: 5px;
+  }
+
+  .mobile-nav-link {
+    min-height: 48px;
+    padding: 10px 14px;
+    gap: 14px;
+
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 1.4;
+
+    border-radius: 12px;
+    text-decoration: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .mobile-nav-link::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    margin-left: auto;
+
+    border-top: 1.5px solid currentColor;
+    border-right: 1.5px solid currentColor;
+
+    transform: rotate(45deg);
+    opacity: 0.5;
+  }
+
+  .mobile-nav-link.active {
+    font-weight: 600;
+  }
+
+  .mobile-link-index {
+    font-size: 11px;
+    min-width: 20px;
+  }
+}
+
+@media (max-width: 360px) {
+  .navbar-outer {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .navbar-floating {
+    padding-left: 10px;
+    padding-right: 8px;
+    gap: 6px;
+  }
+
+  .nav-mobile-fullscreen {
+    left: 8px;
+    right: 8px;
+    padding: 8px;
+  }
+
+  .mobile-nav-link {
+    font-size: 15px;
+    padding: 10px 12px;
+  }
 }

@@ -66,11 +66,20 @@ function Navbar({ dark, onToggleTheme, activeSection, onSelectSection }) {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 901px)");
+    const handleResize = () => {
+      if (media.matches) setMenuOpen(false);
+    };
+    media.addEventListener("change", handleResize);
+    return () => media.removeEventListener("change", handleResize);
+  }, []);
+
   const handleNavClick = (id) => {
     if (onSelectSection && id) {
       onSelectSection(id);
     }
-    document.body.style.overflow = "";
+
     setMenuOpen(false);
   };
 
