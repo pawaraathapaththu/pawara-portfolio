@@ -1,3 +1,4 @@
+import "./pages/Admin/AboutManager.css";
 
 import { StrictMode, createElement } from "react";
 import { createRoot } from "react-dom/client";

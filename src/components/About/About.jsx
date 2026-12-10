@@ -7,14 +7,45 @@ import {
   useTransform,
 } from "framer-motion";
 import { FaReact, FaNodeJs, FaPhp, FaDatabase } from "react-icons/fa";
+import {
+  FaHtml5,
+  FaCss3Alt,
+  FaPython,
+  FaJava,
+  FaGitAlt,
+  FaGithub,
+  FaCode,
+} from "react-icons/fa";
+
+import {
+  SiJavascript,
+  SiTypescript,
+  SiMongodb,
+} from "react-icons/si";
+
+import {
+  DEFAULT_ABOUT,
+  getAboutSettings,
+} from "../../lib/aboutService";
+
 import "./About.css";
 
-const techStackCards = [
-  { id: "react", name: "React.js", Icon: FaReact, color: "#38bdf8" },
-  { id: "nodejs", name: "Node.js", Icon: FaNodeJs, color: "#4ade80" },
-  { id: "php", name: "PHP", Icon: FaPhp, color: "#a78bfa" },
-  { id: "mysql", name: "MySQL", Icon: FaDatabase, color: "#22d3ee" },
-];
+const ABOUT_ICON_MAP = {
+  react: FaReact,
+  nodejs: FaNodeJs,
+  php: FaPhp,
+  mysql: FaDatabase,
+  javascript: SiJavascript,
+  typescript: SiTypescript,
+  html: FaHtml5,
+  css: FaCss3Alt,
+  python: FaPython,
+  java: FaJava,
+  git: FaGitAlt,
+  github: FaGithub,
+  mongodb: SiMongodb,
+  code: FaCode,
+};
 
 const floatingIcons = [
   { id: "float-react", label: "React.js", Icon: FaReact, color: "#38bdf8", className: "about-float-react", duration: 4.2 },
@@ -30,6 +61,25 @@ const floatingSnippets = [
 ];
 
 function About() {
+  const [about, setAbout] = useState(DEFAULT_ABOUT);
+
+  useEffect(() => {
+    let active = true;
+
+    getAboutSettings()
+      .then((data) => {
+        if (active) setAbout(data);
+      })
+      .catch(() => {
+        // Keep default content if loading fails.
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const techStackCards = about.technologies;
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef(null);
   const [isAboutVisible, setIsAboutVisible] = useState(false);
@@ -83,7 +133,9 @@ function About() {
           transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
         >
           <h2 className="section-title about-title-centered">
-            <span className="about-heading-gradient">About Me</span>
+            <span className="about-heading-gradient">
+              {about.section_title}
+            </span>
             <motion.span
               className="section-title-underline about-underline-centered"
               initial={prefersReducedMotion ? false : { scaleX: 0 }}
@@ -122,8 +174,18 @@ function About() {
               }
             >
               <img
-                src="/images/about-developer.webp"
-                alt="3D illustration of a software developer working on a laptop"
+                src={about.illustration_url}
+                onError={(event) => {
+                  const image = event.currentTarget;
+
+                  if (
+                    image.getAttribute("src") !==
+                    DEFAULT_ABOUT.illustration_url
+                  ) {
+                    image.src = DEFAULT_ABOUT.illustration_url;
+                  }
+                }}
+                alt={about.illustration_alt}
                 width={800}
                 height={800}
                 loading="eager"
@@ -202,29 +264,22 @@ function About() {
             viewport={{ once: true, amount: 0.15 }}
             transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
           >
-            <h3 className="about-content-heading">Software Developer &amp; Problem Solver</h3>
+            <h3 className="about-content-heading">
+              {about.heading}
+            </h3>
 
             <div className="about-paragraphs">
-              <p className="about-paragraph">
-                I&apos;m passionate about software development and building meaningful digital
-                solutions. My academic background in Information Technology at the University of
-                Moratuwa has provided me with a strong foundation in software engineering,
-                database management and web technologies.
-              </p>
-              <p className="about-paragraph">
-                Through hands-on projects, I have gained practical experience building responsive
-                interfaces, full-stack applications, REST APIs and real-time systems using modern
-                technologies.
-              </p>
-              <p className="about-paragraph">
-                I enjoy solving problems, writing clean and maintainable code, and continuously
-                exploring new technologies.
-              </p>
+              {about.paragraphs.map((paragraph, index) => (
+                <p className="about-paragraph" key={index}>
+                  {paragraph}
+                </p>
+              ))}
             </div>
 
             <div className="about-tech-grid" aria-label="Core technologies">
               {techStackCards.map((tech, idx) => {
-                const TechIcon = tech.Icon;
+                const TechIcon =
+                  ABOUT_ICON_MAP[tech.iconKey] || FaCode;
                 return (
                   <motion.div
                     key={tech.id}

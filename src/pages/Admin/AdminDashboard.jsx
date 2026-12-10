@@ -1,3 +1,4 @@
+import { UserRound as AboutIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard,
@@ -20,6 +21,7 @@ import CertificateManager from "./CertificateManager";
 import VisitorHistory from "./VisitorHistory";
 import AppearanceManager from "./AppearanceManager";
 import HeroManager from "./HeroManager";
+import AboutManager from "./AboutManager";
 import "./AdminDashboard.css";
 
 export default function AdminDashboard({
@@ -104,6 +106,7 @@ export default function AdminDashboard({
     visitors: "Visitors",
     appearance: "Appearance",
     hero: "Home Manager",
+    about: "About Manager",
   };
 
   const renderItems = (items, type) => (
@@ -239,6 +242,10 @@ export default function AdminDashboard({
             <House size={19} />
             Home Manager
           </button>
+          <button className={activeTab === "about" ? "active" : ""} onClick={() => setActiveTab("about")}>
+            <AboutIcon size={19} />
+            About Manager
+          </button>
         </nav>
 
         <div className="ad-sidebar-bottom">
@@ -303,7 +310,9 @@ export default function AdminDashboard({
               </div>
             )}
 
-          {activeTab === "hero" ? (
+          {activeTab === "about" ? (
+            <AboutManager />
+          ) : activeTab === "hero" ? (
             <HeroManager />
           ) : activeTab === "appearance" ? (
             <AppearanceManager />
