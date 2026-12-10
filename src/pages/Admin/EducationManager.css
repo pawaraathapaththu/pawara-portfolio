@@ -1,0 +1,457 @@
+.edm-page {
+  width: 100%;
+  min-width: 0;
+}
+
+.edm-heading-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.edm-refresh {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid #334155;
+  background: #111b2e;
+  color: #94a3b8;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.edm-refresh:hover {
+  color: #fff;
+  border-color: #60a5fa;
+}
+
+.edm-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 24px;
+}
+
+.edm-stat {
+  padding: 20px;
+  border: 1px solid #233047;
+  background: #111b2e;
+  border-radius: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.edm-stat-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 5px;
+}
+
+.edm-stat-icon.blue {
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.13);
+}
+
+.edm-stat-icon.green {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.13);
+}
+
+.edm-stat-icon.orange {
+  color: #fbbf24;
+  background: rgba(245, 158, 11, 0.13);
+}
+
+.edm-stat strong {
+  font-size: 28px;
+  color: #f1f5f9;
+}
+
+.edm-stat > span {
+  font-size: 13px;
+  color: #94a3b8;
+}
+
+.edm-toolbar {
+  display: flex;
+  align-items: stretch;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.edm-toolbar .pm-search {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.edm-toolbar select {
+  background: #111b2e;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  border-radius: 9px;
+  padding: 10px 14px;
+  font-size: 13px;
+}
+
+.edm-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.edm-card {
+  background: #111b2e;
+  border: 1px solid #233047;
+  border-radius: 15px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transition: border-color 0.2s;
+}
+
+.edm-card:hover {
+  border-color: #3b5274;
+}
+
+.edm-card-body {
+  padding: 20px;
+  flex: 1;
+}
+
+.edm-card-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 13px;
+}
+
+.edm-icon {
+  width: 54px;
+  height: 54px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(96, 165, 250, 0.2);
+  background: rgba(59, 130, 246, 0.1);
+  color: #60a5fa;
+  border-radius: 12px;
+}
+
+.edm-identity {
+  flex: 1;
+  min-width: 0;
+}
+
+.edm-identity h3 {
+  color: #f1f5f9;
+  font-size: 16px;
+  line-height: 1.5;
+  margin: 0 0 5px;
+  overflow-wrap: anywhere;
+}
+
+.edm-identity p {
+  color: #94a3b8;
+  font-size: 13px;
+  margin: 0 0 4px;
+}
+
+.edm-identity small {
+  color: #64748b;
+  font-size: 11px;
+}
+
+.edm-badge {
+  font-size: 10px;
+  padding: 5px 8px;
+  border-radius: 5px;
+  white-space: nowrap;
+}
+
+.edm-badge.published {
+  color: #4ade80;
+  background: rgba(34, 197, 94, 0.12);
+}
+
+.edm-badge.draft {
+  color: #94a3b8;
+  background: rgba(148, 163, 184, 0.12);
+}
+
+.edm-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.edm-meta span {
+  padding: 5px 9px;
+  border: 1px solid #2b3951;
+  background: #17243a;
+  border-radius: 6px;
+  color: #cbd5e1;
+  font-size: 11px;
+}
+
+.edm-description {
+  font-size: 13px;
+  color: #94a3b8;
+  line-height: 1.75;
+  margin: 14px 0;
+  overflow-wrap: anywhere;
+}
+
+.edm-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 14px;
+}
+
+.edm-tags span {
+  font-size: 10px;
+  color: #93c5fd;
+  background: rgba(59, 130, 246, 0.08);
+  padding: 5px 8px;
+  border-radius: 5px;
+  overflow-wrap: anywhere;
+}
+
+.edm-page .pm-actions .edm-delete {
+  color: #f87171;
+}
+
+.edm-page .pm-overlay {
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.edm-page .edm-modal {
+  max-width: 650px;
+  max-height: 88dvh;
+  overflow-y: auto;
+  box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #334155 #111b2e;
+}
+
+.edm-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.edm-modal input,
+.edm-modal select,
+.edm-modal textarea {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.edm-modal textarea {
+  width: 100%;
+  padding: 12px;
+  background: #080e1a;
+  color: #e2e8f0;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  font: inherit;
+  resize: vertical;
+}
+
+.edm-modal label small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.edm-icon-section,
+.edm-logo-section {
+  padding: 15px;
+  border: 1px solid #29374e;
+  border-radius: 12px;
+  background: #0d1626;
+}
+
+.edm-icon-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.edm-icon-heading strong,
+.edm-logo-section > strong {
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.edm-icon-heading button {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(59, 130, 246, 0.12);
+  color: #93c5fd;
+  border: 1px solid rgba(59, 130, 246, 0.25);
+  border-radius: 7px;
+  padding: 7px 9px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.edm-icon-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.edm-icon-grid button {
+  min-height: 78px;
+  padding: 10px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 7px;
+  border: 1px solid #29374e;
+  background: #111b2e;
+  color: #94a3b8;
+  border-radius: 9px;
+  cursor: pointer;
+}
+
+.edm-icon-grid button span {
+  font-size: 10px;
+  text-align: center;
+}
+
+.edm-icon-grid button:hover,
+.edm-icon-grid button.selected {
+  border-color: #3b82f6;
+  color: #60a5fa;
+  background: rgba(59, 130, 246, 0.12);
+}
+
+.edm-logo-section {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.edm-logo-preview {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px;
+  background: #111b2e;
+  border-radius: 9px;
+}
+
+.edm-logo-preview strong {
+  font-size: 13px;
+  color: #e2e8f0;
+}
+
+.edm-logo-preview p {
+  font-size: 11px;
+  color: #94a3b8;
+  margin: 5px 0 0;
+}
+
+.edm-modal label.edm-upload {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px dashed #3b82f6;
+  border-radius: 9px;
+  padding: 14px;
+  color: #93c5fd;
+  cursor: pointer;
+}
+
+.edm-upload input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.edm-upload:focus-within {
+  outline: 2px solid #60a5fa;
+}
+
+.edm-remove-logo {
+  align-self: flex-start;
+  border: 0;
+  background: transparent;
+  color: #f87171;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.edm-page button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (max-width: 1200px) {
+  .edm-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .edm-stats {
+    gap: 8px;
+  }
+
+  .edm-stat {
+    padding: 12px;
+  }
+
+  .edm-stat strong {
+    font-size: 23px;
+  }
+
+  .edm-stat > span {
+    font-size: 11px;
+  }
+
+  .edm-toolbar {
+    flex-direction: column;
+  }
+
+  .edm-card-body {
+    padding: 15px;
+  }
+
+  .edm-card-top {
+    flex-wrap: wrap;
+  }
+
+  .edm-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .edm-icon-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .edm-page .pm-overlay {
+    padding: 10px;
+  }
+
+  .edm-page .edm-modal {
+    max-height: 92dvh;
+    padding: 15px;
+  }
+}

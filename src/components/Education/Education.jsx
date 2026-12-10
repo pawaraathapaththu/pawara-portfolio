@@ -1,10 +1,72 @@
+import { useEffect, useState } from "react";
+import { Icon } from "@iconify/react";
+import { getPublishedEducation } from "../../lib/educationService";
 import { motion, useReducedMotion } from "framer-motion";
 import { GraduationCap, Calendar, MapPin, CheckCircle2, CodeXml, BookOpen, Clock } from "lucide-react";
 import { educationData } from "../../data/portfolioData";
 import "./Education.css";
 
+function EducationItemIcon({ item }) {
+  const [failed, setFailed] = useState(false);
+
+  if (item.logoUrl && !failed) {
+    return (
+      <img
+        src={item.logoUrl}
+        alt=""
+        onError={() => setFailed(true)}
+        referrerPolicy="no-referrer"
+        style={{
+          width: 34,
+          height: 34,
+          objectFit: "contain",
+        }}
+      />
+    );
+  }
+
+  if (item.iconKey) {
+    return (
+      <Icon
+        icon={item.iconKey}
+        width={24}
+        height={24}
+      />
+    );
+  }
+
+  if (item.id === "uom-bit") {
+    return <GraduationCap size={24} />;
+  }
+
+  if (item.id === "uom-fullstack") {
+    return <CodeXml size={24} />;
+  }
+
+  return <BookOpen size={24} />;
+}
+
 function Education() {
   const reduced = useReducedMotion();
+  const [education, setEducation] = useState(educationData);
+
+  useEffect(() => {
+    let active = true;
+
+    getPublishedEducation()
+      .then((data) => {
+        if (active) {
+          setEducation(data);
+        }
+      })
+      .catch((error) => {
+        console.error("Unable to load education:", error);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
   return (
     <section className="section" id="education">
       <div className="container">
@@ -17,12 +79,12 @@ function Education() {
           <p className="section-subtitle">Building a strong foundation in technology and software engineering.</p>
         </motion.div>
         <div className="education-stack">
-          {educationData.map((edu, index) => (
+          {education.map((edu, index) => (
             <motion.article key={edu.id} className={`education-card ${index === 0 ? "education-card-featured" : ""}`} initial={{ opacity: 0, y: reduced ? 0 : 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.15 }} transition={{ duration: reduced ? 0 : 0.4, delay: reduced ? 0 : index * 0.06 }}>
               <div className="education-card-top">
                 <div className="education-identity">
                   <div className="education-icon" aria-hidden="true">
-                    {edu.id === "uom-bit" ? <GraduationCap size={24} /> : edu.id === "uom-fullstack" ? <CodeXml size={24} /> : <BookOpen size={24} />}
+                    <EducationItemIcon key={edu.logoUrl || edu.iconKey || edu.id} item={edu} />
                   </div>
                   <div>
                     <p className="education-institution">{edu.institution}</p>
