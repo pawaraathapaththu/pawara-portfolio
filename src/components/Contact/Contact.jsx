@@ -3,6 +3,8 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Mail, MapPin, Phone, Send, AlertCircle, Info, Copy, Check } from "lucide-react";
 import { FaFacebookF, FaInstagram, FaWhatsapp } from "react-icons/fa";
 import { personalInfo } from "../../data/portfolioData";
+import { usePublicContact } from "../../lib/usePublicContact";
+import { formatPhone, getWhatsAppUrl } from "../../lib/contactService";
 import "./Contact.css";
 
 const initialForm = {
@@ -59,13 +61,14 @@ function AnimatedCheckIcon() {
 }
 
 function Contact() {
+  const contact = usePublicContact();
   const prefersReducedMotion = useReducedMotion();
   const [formValues, setFormValues] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [submitState, setSubmitState] = useState({ status: "idle", message: "" });
   const [copiedToast, setCopiedToast] = useState(false);
 
-  const contactEmail = "pawaramadushanka@gmail.com";
+  const contactEmail = contact.email;
   const hasEmail = Boolean(contactEmail);
 
   useEffect(() => {
@@ -115,7 +118,7 @@ function Contact() {
       setSubmitState({
         status: "unconfigured",
         message:
-          "Message delivery is currently unavailable. Please reach out by email or WhatsApp.",
+          "Message delivery is currently unavailable. Please try again later.",
       });
       return;
     }
@@ -241,31 +244,39 @@ function Contact() {
               </div>
             )}
 
-            <div className="glass-card contact-card">
+            {contact.location && (
+<div className="glass-card contact-card">
               <div className="contact-card-icon" aria-hidden="true">
                 <MapPin size={20} />
               </div>
               <div className="contact-card-content">
                 <h3 className="contact-card-title">Location</h3>
-                <p className="contact-card-text">Kurunegala, Sri Lanka</p>
+                <p className="contact-card-text">{contact.location}</p>
               </div>
             </div>
+)}
 
-            <div className="glass-card contact-card">
+            {contact.phone && (
+<div className="glass-card contact-card">
               <div className="contact-card-icon"><Phone size={20} /></div>
-              <div className="contact-card-content"><h3 className="contact-card-title">Phone Number</h3><a className="contact-card-link" href="tel:+94761235737">+94 76 123 5737</a></div>
+              <div className="contact-card-content"><h3 className="contact-card-title">Phone Number</h3><a className="contact-card-link" href={`tel:${contact.phone}`}>{formatPhone(contact.phone)}</a></div>
             </div>
-            <div className="glass-card contact-card">
+)}
+            {contact.whatsapp && (
+<div className="glass-card contact-card">
               <div className="contact-card-icon contact-whatsapp"><FaWhatsapp size={22} /></div>
-              <div className="contact-card-content"><h3 className="contact-card-title">WhatsApp</h3><a className="contact-card-link" href="https://wa.me/94761235737" target="_blank" rel="noopener noreferrer">+94 76 123 5737</a></div>
+              <div className="contact-card-content"><h3 className="contact-card-title">WhatsApp</h3><a className="contact-card-link" href={getWhatsAppUrl(contact.whatsapp)} target="_blank" rel="noopener noreferrer">{formatPhone(contact.whatsapp)}</a></div>
             </div>
-            <div className="glass-card contact-socials-card">
+)}
+            {(contact.social.facebook || contact.social.instagram) && (
+<div className="glass-card contact-socials-card">
               <span className="contact-socials-label">Find me online</span>
               <div className="contact-socials-row">
-                {personalInfo.social.facebook?.trim() && <a href={personalInfo.social.facebook} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-facebook"><FaFacebookF size={20} aria-hidden="true" /><span className="contact-social-name">Facebook</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span></a>}
-                {personalInfo.social.instagram?.trim() && <a href={personalInfo.social.instagram} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-instagram"><FaInstagram size={20} aria-hidden="true" /><span className="contact-social-name">Instagram</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span></a>}
+                {contact.social.facebook?.trim() && <a href={contact.social.facebook} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-facebook"><FaFacebookF size={20} aria-hidden="true" /><span className="contact-social-name">Facebook</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span></a>}
+                {contact.social.instagram?.trim() && <a href={contact.social.instagram} target="_blank" rel="noopener noreferrer" className="contact-social-icon-btn contact-instagram"><FaInstagram size={20} aria-hidden="true" /><span className="contact-social-name">Instagram</span><span className="contact-social-arrow" aria-hidden="true">&#8599;</span></a>}
               </div>
             </div>
+)}
           </motion.div>
 
           <motion.form

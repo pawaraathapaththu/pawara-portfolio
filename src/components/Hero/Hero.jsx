@@ -8,7 +8,7 @@ import {
 } from "framer-motion";
 import { ArrowRight, Download, Mail, MapPin, GraduationCap } from "lucide-react";
 import { FaGithub, FaFacebookF, FaInstagram, FaHackerrank, FaLinkedin, FaReact, FaNodeJs, FaPhp, FaDatabase } from "react-icons/fa";
-import { personalInfo } from "../../data/portfolioData";
+import { usePublicContact, downloadPublicCV } from "../../lib/usePublicContact";
 import HeroParticles from "./HeroParticles";
 import "./Hero.css";
 
@@ -88,6 +88,7 @@ function MagneticButton({ children, className, ...props }) {
 }
 
 function Hero({ isReady = true, hero }) {
+  const contact = usePublicContact();
   const prefersReducedMotion = useReducedMotion();
   const sectionRef = useRef(null);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
@@ -109,13 +110,13 @@ function Hero({ isReady = true, hero }) {
 
   const typedRole = useTypewriter(hero.animated_roles, isReady && isHeroVisible);
   const hasGitHub = Boolean(
-    personalInfo.social.github && personalInfo.social.github.trim() !== ""
+    contact.social.github && contact.social.github.trim() !== ""
   );
   const hasLinkedIn = Boolean(
-    personalInfo.social.linkedin && personalInfo.social.linkedin.trim() !== ""
+    contact.social.linkedin && contact.social.linkedin.trim() !== ""
   );
   const hasEmail = Boolean(
-    personalInfo.social.email && personalInfo.social.email.trim() !== ""
+    contact.social.email && contact.social.email.trim() !== ""
   );
 
   const mouseX = useMotionValue(0);
@@ -194,10 +195,12 @@ function Hero({ isReady = true, hero }) {
               <GraduationCap size={16} />
               {hero.education_label}
             </span>
-            <span className="hero-meta-item">
+            {contact.location && (
+<span className="hero-meta-item">
               <MapPin size={16} />
               {hero.location}
             </span>
+)}
           </div>
 
           <div className="hero-actions">
@@ -206,14 +209,17 @@ function Hero({ isReady = true, hero }) {
               <ArrowRight size={17} />
             </MagneticButton>
 
-            <a
-              href={personalInfo.cvUrl || "/cv.pdf"}
-              download={personalInfo.cvFileName || "cv.pdf"}
+            {contact.cvUrl && (
+<a
+              href={contact.cvUrl}
+              onClick={(event) => { event.preventDefault(); downloadPublicCV(contact).catch(() => window.alert("Unable to download CV. Please try again.")); }}
+              download={contact.cvFileName}
               className="btn btn-secondary"
             >
               <Download size={17} />
               <span>Download CV</span>
             </a>
+)}
 
             <a href="#contact" className="btn btn-ghost">
               <Mail size={17} />
@@ -221,11 +227,11 @@ function Hero({ isReady = true, hero }) {
             </a>
           </div>
 
-          {(hasGitHub || hasLinkedIn || hasEmail || personalInfo.social.facebook || personalInfo.social.instagram || personalInfo.social.hackerrank) && (
+          {(hasGitHub || hasLinkedIn || hasEmail || contact.social.facebook || contact.social.instagram || contact.social.hackerrank) && (
             <div className="hero-socials" aria-label="Social links">
               {hasGitHub && (
                 <a
-                  href={personalInfo.social.github}
+                  href={contact.social.github}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hero-social-icon"
@@ -240,8 +246,8 @@ function Hero({ isReady = true, hero }) {
                 { key: "facebook", label: "Facebook", Icon: FaFacebookF },
                 { key: "instagram", label: "Instagram", Icon: FaInstagram },
                 { key: "hackerrank", label: "HackerRank", Icon: FaHackerrank },
-              ].map(({ key, label, Icon }) => personalInfo.social[key]?.trim() && (
-                <a key={key} href={personalInfo.social[key]} target="_blank"
+              ].map(({ key, label, Icon }) => contact.social[key]?.trim() && (
+                <a key={key} href={contact.social[key]} target="_blank"
                   rel="noopener noreferrer" className={`hero-social-icon hero-social-${key}`}
                   aria-label={label} title={label}>
                   {createElement(Icon, { size: 19, 'aria-hidden': true })}
@@ -250,7 +256,7 @@ function Hero({ isReady = true, hero }) {
 
               {hasLinkedIn && (
                 <a
-                  href={personalInfo.social.linkedin}
+                  href={contact.social.linkedin}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="hero-social-icon"
@@ -263,7 +269,7 @@ function Hero({ isReady = true, hero }) {
 
               {hasEmail && (
                 <a
-                  href={`mailto:${personalInfo.social.email}`}
+                  href={`mailto:${contact.social.email}`}
                   className="hero-social-icon"
                   aria-label="Email"
                   title="Email"

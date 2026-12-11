@@ -11,33 +11,19 @@ import {
 import BrandLogo from "../BrandLogo/BrandLogo";
 import PrivacyConsent from "../Privacy/PrivacyConsent";
 import { navLinks, personalInfo } from "../../data/portfolioData";
+import { usePublicContact } from "../../lib/usePublicContact";
 import "./Footer.css";
 
 function Footer() {
   const currentYear = new Date().getFullYear();
   const [showBackToTop, setShowBackToTop] = useState(false);
 
-  const social = personalInfo.social || {};
-
-  const facebookUrl =
-    social.facebook ||
-    "https://www.facebook.com/share/19sK5cDu4A/?mibextid=wwXIfr";
-
-  const githubUrl =
-    social.github ||
-    "https://github.com/pawaraathapaththu";
-
-  const instagramUrl =
-    social.instagram ||
-    "https://www.instagram.com/pawaramadushanka/";
-
-  const hackerRankUrl =
-    social.hackerrank ||
-    social.hackerRank ||
-    "https://www.hackerrank.com/profile/pawaramadushank1";
-
-  const emailAddress =
-    social.email || "pawaramadushanka@gmail.com";
+  const { social } = usePublicContact();
+  const facebookUrl = social.facebook;
+  const githubUrl = social.github;
+  const instagramUrl = social.instagram;
+  const hackerRankUrl = social.hackerrank;
+  const emailAddress = social.email;
 
   const hasLinkedIn = Boolean(
     social.linkedin && social.linkedin.trim() !== ""
@@ -104,7 +90,8 @@ function Footer() {
             className="footer-socials"
             aria-label="Social media links"
           >
-            <a
+            {facebookUrl && (
+<a
               href={facebookUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -114,8 +101,10 @@ function Footer() {
             >
               <FaFacebookF size={18} />
             </a>
+)}
 
-            <a
+            {githubUrl && (
+<a
               href={githubUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -125,8 +114,10 @@ function Footer() {
             >
               <FaGithub size={20} />
             </a>
+)}
 
-            <a
+            {instagramUrl && (
+<a
               href={instagramUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -136,8 +127,10 @@ function Footer() {
             >
               <FaInstagram size={20} />
             </a>
+)}
 
-            <a
+            {hackerRankUrl && (
+<a
               href={hackerRankUrl}
               target="_blank"
               rel="noopener noreferrer"
@@ -147,6 +140,7 @@ function Footer() {
             >
               <FaHackerrank size={20} />
             </a>
+)}
 
             {hasLinkedIn && (
               <a
@@ -161,7 +155,8 @@ function Footer() {
               </a>
             )}
 
-            <a
+            {emailAddress && (
+<a
               href={`mailto:${emailAddress}`}
               className="footer-social-btn footer-email"
               aria-label="Email"
@@ -169,6 +164,7 @@ function Footer() {
             >
               <Mail size={19} />
             </a>
+)}
           </div>
 
           <p className="footer-copyright">
