@@ -13,6 +13,8 @@ import {
   Users,
   Palette,
   House,
+  Menu,
+  X,
 } from "lucide-react";
 
 import { supabase } from "../../lib/supabase";
@@ -34,7 +36,18 @@ export default function AdminDashboard({
   session,
   onLogout,
 }) {
-  const [activeTab, setActiveTab] = useState("dashboard");
+  const [activeTab, setTab] = useState("dashboard");
+  const [menuOpen, setMenuOpen] = useState(false);
+  const setActiveTab = (tab) => { setTab(tab); setMenuOpen(false); };
+  useEffect(() => {
+    if (!menuOpen) return;
+    const close = (event) => { if (event.key === "Escape") setMenuOpen(false); };
+    const media = window.matchMedia("(max-width: 900px)");
+    const resize = () => { if (!media.matches) setMenuOpen(false); };
+    window.addEventListener("keydown", close);
+    media.addEventListener("change", resize);
+    return () => { window.removeEventListener("keydown", close); media.removeEventListener("change", resize); };
+  }, [menuOpen]);
   const [projects, setProjects] = useState([]);
   const [certificates, setCertificates] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -183,7 +196,9 @@ export default function AdminDashboard({
 
   return (
     <div className="ad-shell">
-      <aside className="ad-sidebar">
+      {menuOpen && <button type="button" className="ad-mobile-backdrop" aria-label="Close navigation" onClick={() => setMenuOpen(false)} />}
+      <aside id="ad-navigation" className={`ad-sidebar${menuOpen ? " ad-sidebar-open" : ""}`}>
+        <button type="button" className="ad-mobile-close" aria-label="Close navigation" onClick={() => setMenuOpen(false)}><X size={22} /></button>
         <div className="ad-brand">
           <div className="ad-logo">PA</div>
 
@@ -300,6 +315,7 @@ export default function AdminDashboard({
 
       <main className="ad-main">
         <header className="ad-header">
+          <button type="button" className="ad-mobile-toggle" aria-label="Open navigation" aria-expanded={menuOpen} aria-controls="ad-navigation" onClick={() => setMenuOpen(true)}><Menu size={22} /></button>
           <div>
             <h2>{pageTitles[activeTab]}</h2>
             <small>Portfolio Management</small>
