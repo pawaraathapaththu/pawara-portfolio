@@ -398,3 +398,8 @@
     padding-right: 14px;
   }
 }
+/* Theme polish V1 */
+@media(prefers-reduced-motion:no-preference){
+ .portfolio .section-title,.portfolio .section-subtitle,.portfolio .hero-title,.portfolio .hero-description,.portfolio .hero-role,.portfolio .hero-meta-item{transition:color .3s ease}
+ .portfolio .glass-card{transition:transform var(--transition-base),border-color .3s ease,background-color .3s ease,color .3s ease,box-shadow .3s ease}
+}
