@@ -11,6 +11,7 @@ import { navLinks } from "./data/portfolioData";
 import { DEFAULT_THEME } from "./lib/appearance";
 import { DEFAULT_HERO } from "./lib/heroService";
 import "./App.css";
+import DeveloperTerminal from "./components/DeveloperTerminal/DeveloperTerminal";
 
 const About = lazy(() => import("./components/About/About"));
 const Education = lazy(() => import("./components/Education/Education"));
@@ -558,6 +559,7 @@ function App({ initialAppearance = DEFAULT_THEME, initialHero = DEFAULT_HERO }) 
 
         <main id="main-content">
           <Hero isReady={!showPreloader} hero={initialHero} />
+          <DeveloperTerminal />
 
           <Suspense
             fallback={
