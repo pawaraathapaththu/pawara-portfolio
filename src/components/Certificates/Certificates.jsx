@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from "react";
+import { createPortal } from "react-dom";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Award,
@@ -207,7 +208,7 @@ function CertificateModal({
 
   if (!certificate) return null;
 
-  return (
+  return createPortal(
     <motion.div
       className="cert-modal-backdrop"
       initial={{ opacity: 0 }}
@@ -333,7 +334,8 @@ function CertificateModal({
           </div>
         </div>
       </motion.div>
-    </motion.div>
+    </motion.div>,
+    document.body
   );
 }
 
